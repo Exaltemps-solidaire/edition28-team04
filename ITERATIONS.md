@@ -8,6 +8,14 @@
 - **Capacité** : chaque itération coûte au plus 10 min de codage + ~5 min de publication + 10 min de tour de test = **~25 minutes**. Avec 60 minutes, **2 itérations complètes tiennent confortablement** (50 min), avec 10 min de marge. Une 3ᵉ itération avec son propre tour de test ne tient pas ; la marge sert plutôt à stabiliser si besoin.
 - **Hors périmètre de ce build** (✂️, à confirmer par le développeur avec les cadreurs) : les écrans **Financeurs**, **Rétroplanning**, **Blocs de texte** et **Kit de pièces** vus dans la photo de l'écran 1 ne tiennent pas dans les 60 minutes — ils passent en liste « À venir » pour une session suivante.
 - **Hors périmètre durable** (contraintes de l'association, cf. `passation/contexte/association.md`) : toute donnée réelle de santé ou de personne accompagnée, tout financeur réellement contacté, toute éligibilité affirmée (seulement un score et des points à vérifier), facturation, paiement en ligne, planification des éducateurs.
+- **Fiche de spec reçue le 2026-12-10** (« PHÉNIX × eXalt — Roadmap de transformation », décembre 2026 → mars 2027) : c'est le cadrage complet du consultant eXalt pour l'accompagnement de Phénix, pas une passation hackathon. ✂️ Son périmètre (3 MVP, 10 ateliers, 4 mois) dépasse très largement les ~60 minutes de ce build — ce hackathon ne livre qu'une esquisse d'un seul écran du MVP2. Elle sert ici de **contexte de confirmation**, pas de nouvelle source d'itérations à coder telle quelle :
+  - confirme l'alignement de l'Itération 2 (« Qualifier un appel ») avec le MVP2 « Qualifier et anticiper » de la roadmap (idées « Assistant IA d'éligibilité », « Indicateur visuel de qualification », jamais d'éligibilité affirmée) ;
+  - contient des idées hors budget hackathon à garder pour une session suivante : assistant IA réel (nécessite `llm.internal`, hors budget de cette itération), profil Phénix préenregistré, matching financeurs, calendrier/rétroplanning automatique ;
+  - confirme l'ordre de priorité déjà choisi dans « À venir » ci-dessous (Financeurs ≈ MVP1 « annuaire », Rétroplanning ≈ MVP2, Blocs de texte/Kit de pièces ≈ MVP3).
+- **Fiche de spec reçue le 2026-12-10** (« Roadmap des prochaines étapes du hackathon », même consultant) : celle-ci parle bien du hackathon, pas des 4 mois. Elle fixe **six écrans maximum** pour la maquette : Accueil (transverse), Trouver un financement (MVP1), Vérifier une opportunité (MVP2), Mon calendrier (MVP2), Mes dossiers (MVP3), Mes financements (MVP3) — et donne une proposition de contenu pour l'écran Accueil (actions rapides, « Mes prochaines actions » avec échéances, objectif 12 000 €/40 000 € = 30 %, « données fictives de démonstration »). Elle dit explicitement : « la priorité maintenant est donc la maquette fonctionnelle ».
+  - ⚠️ **Écart avec la nav déjà codée** : `SECTIONS` dans `frontend/src/app/page.tsx` liste Tableau de bord / Qualifier un appel / Financeurs / Rétroplanning / Blocs de texte / Kit de pièces — 6 items, mais des noms et un découpage différents des 6 écrans canoniques ci-dessus (notamment : pas d'écran « Mes financements » distinct, « Blocs de texte » et « Kit de pièces » que la fiche regroupe dans un seul « Mes dossiers »). À clarifier avec les cadreurs avant de renommer : je ne renomme pas la nav sans confirmation, pour ne pas désaligner la démo déjà signalée à PM Lab.
+  - **Tension largeur/profondeur tranchée le 2026-12-10** : le développeur confirme la démarche imposée par eXalTemps — Maquette → PRD → Développement → Tests, les trois MVP déclinés à chaque étape. « La priorité maintenant est donc la maquette fonctionnelle. » Je bascule donc le plan vers la **largeur** : esquisser les 6 écrans canoniques en mode vitrine (visuel, données fictives, sans logique métier), avant d'approfondir une règle de gestion (scoring, rétroplanning...) à l'étape PRD/Développement. L'Itération 2 « Qualifier un appel » (scoring réel) est donc revue ci-dessous : elle devient une itération de renommage de la nav + enrichissement de l'écran Accueil, et le scoring réel passe après, à l'étape Développement.
+  - ✂️ Les 6 écrans ne tiennent pas dans une seule itération (règle : un écran nouveau au plus par itération). Découpage proposé : Itération 2 = nav renommée + Accueil enrichi (écran transverse, déjà existant) ; Itérations 3+ = les 5 écrans MVP restants, un ou deux par itération, en vitrine (titre, structure, données fictives, pas de logique), dans l'ordre MVP1 → MVP2 → MVP3 de la fiche.
 
 ⚠️ `passation/PASSATION.md` demande, pour la première livraison, « la maquette complète de l'application » (tous les écrans). Les règles de taille du hackathon limitent l'itération 1 à l'écran principal du cas passant. Je priorise donc le Tableau de bord puis l'écran « Qualifier un appel » (le plus haut dans le job-to-be-done), et reporte le reste — à confronter aux cadreurs si ce choix ne convient pas.
 
@@ -54,31 +62,48 @@
   - **Démo** (`e2e/demo.spec.ts`, hors DoD) : étape ajoutée pour vérifier l'affichage du Tableau de bord. `npx playwright test e2e/demo.spec.ts` passe en headless contre `localhost:8080`. `npm run demo` (mode `--headed`, prévu pour le pitch) échoue sur cette machine faute de serveur X — limite de cette VM, pas un défaut de la démo.
   - **Commit** : `6c35f4c` (premier commit du code de l'équipe), poussé sur `main`.
 
-## Itération 2 : La trésorière peut qualifier un appel à projets en quelques critères
+## Itération 2 : L'Accueil montre mes prochaines actions, et la nav porte les 6 écrans canoniques de la fiche eXalTemps
 
+- **Révisée le 2026-12-10** : remplace l'ancienne Itération 2 (« Qualifier un appel » avec scoring réel), reportée à l'étape Développement — cf. décision « largeur d'abord » ci-dessus.
+- **Temps restant au début** : 60 minutes (annoncé le 2026-12-10, à l'ouverture de l'itération 2) — largement suffisant pour une itération (~25 min de capacité), marge pour une itération 3 courte si le temps de codage réel le permet.
 - **Dans le périmètre** :
-  - Écran « Qualifier un appel » : un petit formulaire (public visé, territoire, type d'aide) et un résultat sous forme de score + liste de points à vérifier — jamais une éligibilité affirmée (contrainte de l'association).
-  - Logique de scoring en dur (règles simples, pas d'IA ni d'appel à `llm.internal` dans le budget de cette itération).
-- **Hors périmètre** : connexion à une vraie base de financeurs, sauvegarde du résultat, les écrans Financeurs/Rétroplanning/Blocs de texte/Kit de pièces.
+  - Renommer `SECTIONS` (nav) selon les 6 écrans canoniques : Accueil, Trouver un financement, Vérifier une opportunité, Mon calendrier, Mes dossiers, Mes financements (tous inactifs sauf Accueil, comme avant).
+  - Enrichir l'écran Accueil (ex-Tableau de bord) : bloc « Que souhaitez-vous faire aujourd'hui ? » avec les 6 actions rapides (libellés seulement, pas de lien fonctionnel), bloc « Mes prochaines actions » (3 échéances en dur), mise à jour de l'objectif en données d'exemple fournies par la fiche (12 000 € sur 40 000 €, 30 %).
+- **Hors périmètre** : toute logique métier (scoring, rétroplanning réel, actions cliquables), les 5 autres écrans (vitrine en Itérations 3+), connexion à une vraie base de financeurs.
 - **Critères d'acceptation** :
-  - Étant donné un appel à projets dont le public et le territoire correspondent à Phénix, quand la trésorière remplit le formulaire, alors le score affiché est élevé et les points à vérifier sont listés (jamais « éligible » tout court).
-  - Étant donné un appel hors critères (ex. autre région), quand elle le qualifie, alors le score affiché est bas, avec la raison.
-  - Étant donné le résultat affiché, quand on le lit, alors le texte renvoie explicitement à « vérifier sur la source officielle ».
-- **Hypothèse de l'équipe couverte** : aucune hypothèse formalisée dans la passation ; cette itération répond directement au premier point du job-to-be-done (« savoir vite si Phénix entre dans les critères »).
-- **Codage estimé** : 10 minutes.
-- **Fichiers prévus** : `frontend/src/app/qualifier/page.tsx` (ou équivalent), un module de scoring pur partagé/testable, ajustement de la nav.
-- **Tests unitaires prévus** : 2 à 3, sur la fonction de scoring (cas favorable, cas défavorable, cas limite).
-- **Étapes ajoutées à la démo** : depuis le Tableau de bord, ouvrir « Qualifier un appel », remplir le formulaire avec un cas passant, vérifier le score affiché.
-- **Bilan** : _à remplir en fin d'itération._
+  - Étant donné la page d'accueil, quand elle se charge, alors la nav affiche les 6 libellés canoniques de la fiche (Accueil actif, les 5 autres visibles non fonctionnels).
+  - Étant donné l'objectif 12 000 €/40 000 €, quand la page se charge, alors la barre de progression affiche 30 % (calculé par `pourcentageObjectif`, pas en dur).
+  - Étant donné le bloc « Mes prochaines actions », quand on le lit, alors les 3 échéances d'exemple de la fiche sont visibles avec leur délai.
+- **Hypothèse de l'équipe couverte** : aucune hypothèse formalisée dans la passation ; répond à la demande explicite du consultant de prioriser la maquette visuelle avant la logique métier.
+- **Codage estimé** : 8 minutes.
+- **Fichiers prévus** : `frontend/src/app/page.tsx`, `frontend/src/app/page.module.css` (ajustements), `frontend/src/lib/objectif.test.ts` (cas 30 %).
+- **Tests unitaires prévus** : 1, cas `12000/40000 → 30 %` sur `pourcentageObjectif` (déjà testée à 0/50/100 %, on ajoute ce cas).
+- **Étapes ajoutées à la démo** : vérifier que les 6 libellés de nav et le bloc « Mes prochaines actions » sont visibles sur l'accueil.
+- **Bilan** :
+  - Durée de codage réelle : 1 minute (budget de 10 min non atteint, pas de dépassement).
+  - Critères d'acceptation : les 3 satisfaits. Nav avec les 6 libellés canoniques (Accueil actif), objectif 12 000 €/40 000 € = 30 % calculé par `pourcentageObjectif` (pas en dur), bloc « Mes prochaines actions » avec les 3 échéances d'exemple de la fiche. Vérifié par `npm test` (4 tests, dont le nouveau cas 30 %), `npm run build` (export statique), et visuellement depuis la machine (`curl localhost:8080/`).
+  - Rien de reporté : tout ce qui était « Dans le périmètre » est fait.
+  - Le harnais n'a rien bloqué ni refusé : `./scripts/verifier-deployabilite.sh` ne signale aucune borne.
+  - **Modifications** :
+    - `frontend/src/lib/objectif.test.ts` — ajout du cas `12000/40000 → 30 %` — critère 2.
+    - `frontend/src/app/page.tsx` — nav renommée aux 6 écrans canoniques, bloc « Que souhaitez-vous faire aujourd'hui ? » (actions rapides en libellés), bloc « Mes prochaines actions » (3 échéances), objectif remplacé par 12 000 €/40 000 € — critères 1, 2 et 3.
+    - `frontend/src/app/page.module.css` — styles des actions rapides (puces arrondies) et de la liste de prochaines actions — critère 1.
+    - `e2e/demo.spec.ts` — étape « Tableau de bord » corrigée pour coller au nouveau contenu de l'Accueil (ancien texte « dossiers déposés »/« sécurisés sur » disparu), et nouvelle étape sur « Mes prochaines actions » + nav 6 sections (hors DoD).
+  - **Provisoire, à reprendre** : les actions rapides et les 5 autres entrées de nav restent des libellés sans page (vitrine) ; les 3 échéances et l'objectif 12 000 €/40 000 € sont en dur, à remplacer par une vraie source à l'étape Développement.
+  - **Déploiement** : image frontend reconstruite et publiée (`localhost:5000/team04/frontend:dev`, l'api n'a pas changé), `podman compose up -d --force-recreate` effectué. Vérifié depuis la machine : `localhost:8080/` affiche l'Accueil (nav 6 sections, 12 000 €/40 000 € = 30 %, prochaines actions), `/health` et `/sante` (8080 et 8081) répondent tous 200. `$URL_PUBLIQUE/health` et `/sante` restent à vérifier par le développeur dans son navigateur (demandé, non bloquant).
+  - **Signal PM Lab** : `./scripts/signaler-version.sh 2` exécuté avec succès (`moteur_avance: false`).
+  - **Démo** (`e2e/demo.spec.ts`, hors DoD) : étape 2 corrigée (contenu changé depuis l'itération 1), étape 3 ajoutée. `npx playwright test e2e/demo.spec.ts` passe en headless contre `localhost:8080`.
+  - **Commit** : à faire juste après ce bilan.
 
 ---
 
-## À venir (non détaillé, ordre de priorité proposé)
+## À venir (non détaillé, ordre de priorité proposé — vitrine d'abord, logique métier reportée à l'étape Développement)
 
-3. Écran **Financeurs** : liste statique des organismes (coordonnées d'organisme seulement, pas de personne), avec mention « à vérifier sur la source officielle » sur montants/critères.
-4. Écran **Rétroplanning** : vue des échéances de dépôt par mois, données d'exemple.
-5. Écran **Blocs de texte** : bibliothèque de textes réutilisables pour monter un dossier (à partir du FDVA 2026, le plus abouti selon la passation).
-6. Écran **Kit de pièces** : checklist des documents à fournir par type de dossier.
+3. Écran **Trouver un financement** (MVP1) : vitrine annuaire/recherche/filtres, données d'exemple, pas de vraie base.
+4. Écran **Vérifier une opportunité** (MVP2) : vitrine du formulaire + résultat (c'est l'ancien contenu de l'Itération 2 « Qualifier un appel » — scoring réel reporté à l'étape Développement).
+5. Écran **Mon calendrier** (MVP2) : vitrine du rétroplanning, données d'exemple.
+6. Écran **Mes dossiers** (MVP3) : vitrine checklist/documents/aide à la rédaction (regroupe les anciens « Blocs de texte » et « Kit de pièces », à partir du FDVA 2026).
+7. Écran **Mes financements** (MVP3) : vitrine demandes/montants obtenus/reste à financer.
 
 ---
 

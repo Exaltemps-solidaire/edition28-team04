@@ -58,6 +58,51 @@
   margin-bottom: 8px;
 }
 
+.actionsRapides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 24px;
+}
+
+.actionsRapides li {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #f0e6d6;
+  color: var(--phenix-encre);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.titreProchainesActions {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.prochainesActions {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.prochainesActions li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid #e5e5e5;
+  font-size: 15px;
+}
+
+.delai {
+  color: #555;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
 .carte {
   flex: 1 1 320px;
   max-width: 420px;

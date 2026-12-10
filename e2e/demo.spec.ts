@@ -7,8 +7,13 @@ test("Démo : le cas passant", async ({ page }) => {
     await expect(page.locator("body")).toBeVisible();
   });
 
-  await test.step("Je vois le Tableau de bord de Phénix, avec l'objectif de financement", async () => {
-    await expect(page.getByRole("heading", { name: /dossiers déposés/i })).toBeVisible();
-    await expect(page.getByText(/sécurisés sur/)).toBeVisible();
+  await test.step("Je vois l'Accueil de Phénix, avec l'objectif de financement", async () => {
+    await expect(page.getByRole("heading", { name: /que souhaitez-vous faire/i })).toBeVisible();
+    await expect(page.getByText(/sur.*40.*000.*€/)).toBeVisible();
+  });
+
+  await test.step("Je vois mes prochaines actions et les 6 sections de la nav", async () => {
+    await expect(page.getByRole("heading", { name: /mes prochaines actions/i })).toBeVisible();
+    await expect(page.getByText("Mes financements", { exact: true })).toBeVisible();
   });
 });

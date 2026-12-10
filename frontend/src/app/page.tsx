@@ -3,21 +3,36 @@ import styles from "./page.module.css";
 import { pourcentageObjectif } from "@/lib/objectif";
 
 const SECTIONS = [
-  { label: "Tableau de bord", actif: true },
-  { label: "Qualifier un appel", actif: false },
-  { label: "Financeurs", actif: false },
-  { label: "Rétroplanning", actif: false },
-  { label: "Blocs de texte", actif: false },
-  { label: "Kit de pièces", actif: false },
+  { label: "Accueil", actif: true },
+  { label: "Trouver un financement", actif: false },
+  { label: "Vérifier une opportunité", actif: false },
+  { label: "Mon calendrier", actif: false },
+  { label: "Mes dossiers", actif: false },
+  { label: "Mes financements", actif: false },
 ];
 
-// Données d'exemple : aucune donnée réelle de financeur ni de personne accompagnée (itération 1).
-const SECURISE_EUROS = 0;
-const OBJECTIF_MIN_EUROS = 35000;
-const OBJECTIF_MAX_EUROS = 40000;
+// Libellés des actions rapides proposées à l'accueil (itération 2) : pas encore de lien fonctionnel.
+const ACTIONS_RAPIDES = [
+  "Trouver un financement",
+  "Vérifier mon éligibilité",
+  "Préparer un dossier",
+  "Voir mes échéances",
+  "Suivre mes demandes",
+  "Consulter mes résultats",
+];
 
-export default function TableauDeBord() {
-  const pourcentage = pourcentageObjectif(SECURISE_EUROS, OBJECTIF_MIN_EUROS);
+// Données d'exemple (itération 2, fiche eXalTemps) : aucune donnée réelle de financeur ni de personne accompagnée.
+const PROCHAINES_ACTIONS = [
+  { texte: "Vérifier les critères du financement séjour vélo", delai: "Aujourd'hui" },
+  { texte: "Compléter les documents du dossier", delai: "Dans 5 jours" },
+  { texte: "Relire le budget prévisionnel", delai: "Dans 10 jours" },
+];
+
+const SECURISE_EUROS = 12000;
+const OBJECTIF_EUROS = 40000;
+
+export default function Accueil() {
+  const pourcentage = pourcentageObjectif(SECURISE_EUROS, OBJECTIF_EUROS);
 
   return (
     <div className={styles.page}>
@@ -25,32 +40,41 @@ export default function TableauDeBord() {
       <header className={styles.entete}>
         <Image className={styles.logo} src="/logo.png" alt="Phénix" width={48} height={41} priority />
         <div>
-          <strong>Phénix · Envol</strong>
+          <strong>Phénix · Mes financements</strong>
           <p className={styles.slogan}>Phénix, déploie tes ailes !</p>
         </div>
       </header>
 
       <section className={styles.hero}>
         <div className={styles.heroTexte}>
-          <h1>Moins d&apos;heures à chercher, plus de dossiers déposés</h1>
-          <p>
-            La base partagée des financeurs, un test d&apos;éligibilité en 2 minutes, le
-            rétroplanning de l&apos;année et les textes déjà rédigés, au même endroit.
-          </p>
+          <h1>Bonjour, que souhaitez-vous faire aujourd&apos;hui ?</h1>
+          <ul className={styles.actionsRapides}>
+            {ACTIONS_RAPIDES.map((action) => (
+              <li key={action}>{action}</li>
+            ))}
+          </ul>
+
+          <h2 className={styles.titreProchainesActions}>Mes prochaines actions</h2>
+          <ul className={styles.prochainesActions}>
+            {PROCHAINES_ACTIONS.map((action) => (
+              <li key={action.texte}>
+                <span>{action.texte}</span>
+                <span className={styles.delai}>{action.delai}</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className={styles.carte}>
-          <h2>Objectif financements complémentaires 2027</h2>
+          <h2>Mon objectif de financement annuel</h2>
           <p className={styles.montant}>
-            {SECURISE_EUROS.toLocaleString("fr-FR")} € sécurisés sur {OBJECTIF_MIN_EUROS / 1000}–
-            {OBJECTIF_MAX_EUROS / 1000} k€
+            {SECURISE_EUROS.toLocaleString("fr-FR")} € sur {OBJECTIF_EUROS.toLocaleString("fr-FR")} €
           </p>
           <div className={styles.barre}>
             <div className={styles.barreRemplie} style={{ width: `${pourcentage}%` }} />
           </div>
           <p className={styles.detailCarte}>
-            Il manque {(OBJECTIF_MIN_EUROS - SECURISE_EUROS).toLocaleString("fr-FR")} € de demandes
-            pour viser {OBJECTIF_MIN_EUROS / 1000} k€.
+            {pourcentage} % de l&apos;objectif atteint — données fictives de démonstration.
           </p>
         </div>
       </section>
