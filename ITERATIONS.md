@@ -147,11 +147,41 @@
 
 ---
 
-## À venir (non détaillé, ordre de priorité proposé — vitrine, logique métier reportée à l'étape Développement sauf l'écran ci-dessus)
+## Itération 4 : La trésorière trouve un financement dans l'annuaire, avec une recherche simple
 
-3. Écran **Trouver un financement** (MVP1) : vitrine annuaire/recherche/filtres, données d'exemple, pas de vraie base.
-4. Écran **Mon calendrier** (MVP2) : vitrine du rétroplanning, données d'exemple.
-6. Écran **Mes dossiers** (MVP3) : vitrine checklist/documents/aide à la rédaction (regroupe les anciens « Blocs de texte » et « Kit de pièces », à partir du FDVA 2026).
+- **Temps restant au début** : 60 minutes (annoncé le 2026-12-10, pour enchaîner les 4 écrans vitrine restants). ⚠️ Capacité serrée : ~15 min/écran (codage + déploiement) si on veut les 4 ; je vise une itération compacte et je redemande le temps restant si un écran dérape.
+- **Dans le périmètre** : nouvelle page `/trouver-un-financement` (MVP1) : les 8 opportunités d'exemple de la fiche (nom, organisme, montant max, date de clôture), un champ de recherche texte qui filtre en direct (nom/organisme/thème), un compteur « X opportunités sur 8 ». Lien de nav devient fonctionnel.
+- **Hors périmètre** : filtres par thème/type/disponibilité, bouton « Ajouter une opportunité » (assistant IA), lien direct vers « Vérifier une opportunité », vraie base de financeurs.
+- **Critères d'acceptation** :
+  - Étant donné la page, quand elle charge, alors les 8 opportunités d'exemple s'affichent (nom, organisme, montant, date de clôture).
+  - Étant donné un terme de recherche (ex. « vélo »), quand on le saisit, alors seules les opportunités correspondantes restent visibles.
+  - Étant donné le filtre actif, quand on lit le compteur, alors il affiche le nombre de résultats sur 8.
+- **Hypothèse de l'équipe couverte** : aucune formalisée ; répond au besoin « base partagée des financeurs » de la fiche.
+- **Codage estimé** : 10 minutes.
+- **Fichiers prévus** : `frontend/src/lib/opportunites.ts` (données + fonction de filtre pure), `frontend/src/lib/opportunites.test.ts`, `frontend/src/app/trouver-un-financement/page.tsx`, `frontend/src/app/trouver-un-financement/page.module.css`, `frontend/src/app/page.tsx` (lien nav).
+- **Tests unitaires prévus** : 2, sur la fonction de filtre (terme trouvé, terme absent).
+- **Étapes ajoutées à la démo** : depuis l'Accueil, ouvrir « Trouver un financement », taper un terme, vérifier que la liste se filtre.
+- **Bilan** :
+  - Durée de codage réelle : 1 minute (budget non atteint).
+  - Critères d'acceptation : les 3 satisfaits. Les 8 opportunités s'affichent (nom, organisme, montant, clôture), la recherche « vélo » ne laisse qu'une carte, le compteur affiche « 1 opportunité sur 8 ». Vérifié par `npm test` (2 tests sur `filtrerOpportunites`), `npm run build`, `curl` sur le conteneur déployé, et `e2e/demo.spec.ts` rejoué en vrai navigateur.
+  - Rien de reporté : tout ce qui était « Dans le périmètre » est fait.
+  - Le harnais n'a rien bloqué : `./scripts/verifier-deployabilite.sh` ne signale aucune borne ; `npm test` passe (2 + 9 tests).
+  - **Modifications** :
+    - `frontend/src/lib/opportunites.ts` — données d'exemple (8 opportunités de la fiche) + fonction pure `filtrerOpportunites` — sert les 3 critères.
+    - `frontend/src/lib/opportunites.test.ts` — 2 tests (terme trouvé, terme absent) — DoD point 2.
+    - `frontend/src/app/trouver-un-financement/page.tsx` — nouvel écran : champ de recherche, compteur, liste de cartes — critères 1 à 3.
+    - `frontend/src/app/trouver-un-financement/page.module.css` — mise en page des cartes et du champ de recherche.
+    - `frontend/src/app/page.tsx` — lien de nav « Trouver un financement » devient fonctionnel.
+    - `e2e/demo.spec.ts` — étape 5 ajoutée (recherche « vélo », compteur).
+  - **Provisoire, à reprendre** : pas de filtres thème/type/disponibilité, pas de bouton « Ajouter une opportunité », pas de lien direct vers « Vérifier une opportunité » depuis une carte.
+  - **Déploiement** : image frontend reconstruite et publiée, `podman compose up -d --force-recreate frontend` effectué (même message bénin `pod already exists` qu'en itération 3, sans conséquence). Vérifié : `localhost:8080/trouver-un-financement` répond 200 avec les données attendues, démo e2e complète passe. `$URL_PUBLIQUE` reste à vérifier par le développeur (non bloquant).
+  - **Signal PM Lab** : `./scripts/signaler-version.sh 4` exécuté avec succès (`moteur_avance: false`).
+  - **Commit** : à faire juste après ce bilan.
+
+## À venir (non détaillé, ordre de priorité — vitrine, logique métier reportée à l'étape Développement)
+
+5. Écran **Mon calendrier** (MVP2) : vitrine du rétroplanning, données d'exemple.
+6. Écran **Mes dossiers** (MVP3) : vitrine checklist/documents/aide à la rédaction (regroupe les anciens « Blocs de texte » et « Kit de pièces »).
 7. Écran **Mes financements** (MVP3) : vitrine demandes/montants obtenus/reste à financer.
 
 ---

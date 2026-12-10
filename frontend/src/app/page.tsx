@@ -5,7 +5,7 @@ import { pourcentageObjectif } from "@/lib/objectif";
 
 const SECTIONS = [
   { label: "Accueil", href: null, actif: true },
-  { label: "Trouver un financement", href: null, actif: false },
+  { label: "Trouver un financement", href: "/trouver-un-financement", actif: false },
   { label: "Vérifier une opportunité", href: "/verifier-une-opportunite", actif: false },
   { label: "Mon calendrier", href: null, actif: false },
   { label: "Mes dossiers", href: null, actif: false },

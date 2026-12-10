@@ -24,4 +24,12 @@ test("Démo : le cas passant", async ({ page }) => {
     await expect(page.getByRole("heading", { name: /score indicatif : 100 %/i })).toBeVisible();
     await expect(page.getByText(/pas une éligibilité confirmée/i)).toBeVisible();
   });
+
+  await test.step("Je cherche un financement dans l'annuaire", async () => {
+    await page.getByRole("link", { name: "Accueil" }).click();
+    await page.getByRole("link", { name: "Trouver un financement" }).click();
+    await page.getByPlaceholder(/Rechercher/).fill("vélo");
+    await expect(page.getByText("Séjours sportifs inclusifs")).toBeVisible();
+    await expect(page.getByText("1 opportunité sur 8")).toBeVisible();
+  });
 });
