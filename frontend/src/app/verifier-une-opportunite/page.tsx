@@ -13,7 +13,7 @@ const SECTIONS = [
   { label: "Vérifier une opportunité", href: null, actif: true },
   { label: "Mon calendrier", href: "/mon-calendrier", actif: false },
   { label: "Mes dossiers", href: "/mes-dossiers", actif: false },
-  { label: "Mes financements", href: null, actif: false },
+  { label: "Mes financements", href: "/mes-financements", actif: false },
 ];
 
 export default function VerifierUneOpportunite() {

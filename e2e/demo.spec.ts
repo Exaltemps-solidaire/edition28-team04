@@ -43,4 +43,10 @@ test("Démo : le cas passant", async ({ page }) => {
     await expect(page.getByRole("heading", { name: "Séjour vélo" })).toBeVisible();
     await expect(page.getByText("Devis transport et hébergement")).toBeVisible();
   });
+
+  await test.step("Je consulte mes financements", async () => {
+    await page.getByRole("link", { name: "Mes financements" }).click();
+    await expect(page.getByText("Reste à financer")).toBeVisible();
+    await expect(page.getByText("Ville d'Aix-en-Provence")).toBeVisible();
+  });
 });

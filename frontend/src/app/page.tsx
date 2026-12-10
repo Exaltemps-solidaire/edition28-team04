@@ -9,7 +9,7 @@ const SECTIONS = [
   { label: "Vérifier une opportunité", href: "/verifier-une-opportunite", actif: false },
   { label: "Mon calendrier", href: "/mon-calendrier", actif: false },
   { label: "Mes dossiers", href: "/mes-dossiers", actif: false },
-  { label: "Mes financements", href: null, actif: false },
+  { label: "Mes financements", href: "/mes-financements", actif: false },
 ];
 
 // Libellés des actions rapides proposées à l'accueil (itération 2) : pas encore de lien fonctionnel.

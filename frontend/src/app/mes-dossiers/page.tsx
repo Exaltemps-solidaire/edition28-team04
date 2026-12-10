@@ -10,7 +10,7 @@ const SECTIONS = [
   { label: "Vérifier une opportunité", href: "/verifier-une-opportunite", actif: false },
   { label: "Mon calendrier", href: "/mon-calendrier", actif: false },
   { label: "Mes dossiers", href: null, actif: true },
-  { label: "Mes financements", href: null, actif: false },
+  { label: "Mes financements", href: "/mes-financements", actif: false },
 ];
 
 const LIBELLE_STATUT: Record<StatutDocument, string> = {

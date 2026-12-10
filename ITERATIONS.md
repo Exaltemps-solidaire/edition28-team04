@@ -238,10 +238,33 @@
   - **Signal PM Lab** : `./scripts/signaler-version.sh 6` exécuté avec succès (`moteur_avance: false`).
   - **Commit** : à faire juste après ce bilan.
 
-## À venir (non détaillé, ordre de priorité — vitrine, logique métier reportée à l'étape Développement)
+## Itération 7 : La trésorière voit où en est son objectif de financement annuel
 
-7. Écran **Mes financements** (MVP3) : vitrine demandes/montants obtenus/reste à financer.
+- **Dans le périmètre** : nouvelle page `/mes-financements` (MVP3), vitrine simplifiée (pas de graphique, pas d'édition) : les 4 indicateurs de la fiche (objectif, obtenu, en attente, en préparation, reste à financer) et le tableau des demandes d'exemple (financeur, projet, étape, montant demandé, montant obtenu). Lien de nav devient fonctionnel partout.
+- **Hors périmètre** : graphique en barres par financeur, objectif modifiable, édition du tableau, ajout d'une demande.
+- **Critères d'acceptation** :
+  - Étant donné la page, quand elle charge, alors les indicateurs (obtenu, en attente, en préparation, reste à financer) s'affichent, avec le reste à financer calculé (objectif − obtenu), pas en dur.
+  - Étant donné le tableau des demandes, quand on le lit, alors les 6 demandes d'exemple s'affichent avec leur étape (À qualifier, En préparation, Déposé ou Accordé).
+  - Étant donné une demande accordée, quand on la lit, alors son montant obtenu est visible (pas seulement le montant demandé).
+- **Hypothèse de l'équipe couverte** : aucune formalisée ; répond au besoin « savoir où on en est par rapport à l'objectif » de la fiche.
+- **Codage estimé** : 10 minutes.
+- **Fichiers prévus** : `frontend/src/lib/financements.ts` (données + calcul du reste à financer), `frontend/src/lib/financements.test.ts`, `frontend/src/app/mes-financements/page.tsx`, `frontend/src/app/mes-financements/page.module.css`, liens de nav dans les écrans existants.
+- **Tests unitaires prévus** : 2, sur la fonction de calcul du reste à financer.
+- **Étapes ajoutées à la démo** : depuis Mes dossiers, ouvrir « Mes financements », vérifier l'indicateur de reste à financer.
+- **Bilan** : Codage réel : 3 minutes, sans dépassement. Les 3 critères d'acceptation sont satisfaits : les 4 indicateurs s'affichent (objectif, obtenu, en attente, en préparation) plus le reste à financer calculé par `resteAFinancer(objectif, obtenu)` (pas en dur) ; les 6 demandes d'exemple s'affichent avec leur étape (À qualifier, En préparation, Déposé, Accordé) ; les 3 demandes « Accordé » montrent leur montant obtenu, les autres un tiret. Provisoire : pas de graphique par financeur, objectif et montants non modifiables, pas d'ajout de demande — conforme au hors périmètre annoncé. Point de vigilance corrigé en cours de plan : les 4 montants (obtenu/en attente/en préparation/reste à financer) de la fiche ne sont pas une partition de l'objectif (leur somme ne fait pas 40 000 €) ; le reste à financer n'est donc calculé qu'à partir de objectif et obtenu, comme documenté dans le critère d'acceptation.
+  - **Modifications** :
+    - `frontend/src/lib/financements.ts` : types `EtapeDemande`/`Demande`, données d'exemple `DEMANDES` (6 demandes de la fiche), constantes `OBJECTIF_EUROS`/`OBTENU_EUROS`/`EN_ATTENTE_EUROS`/`EN_PREPARATION_EUROS`, fonction pure `resteAFinancer`. Sert le critère 1.
+    - `frontend/src/lib/financements.test.ts` : 2 tests sur `resteAFinancer` (calcul normal, plancher à 0). Sert le point 2 de la DoD.
+    - `frontend/src/app/mes-financements/page.tsx` : nouvelle page, bandeau des 5 indicateurs puis tableau des demandes avec pastille d'étape colorée et montant obtenu conditionnel. Sert les 3 critères.
+    - `frontend/src/app/mes-financements/page.module.css` : styles des indicateurs et du tableau, pastilles d'étape par couleur.
+    - `frontend/src/app/page.tsx`, `trouver-un-financement/page.tsx`, `verifier-une-opportunite/page.tsx`, `mon-calendrier/page.tsx`, `mes-dossiers/page.tsx` : lien de nav « Mes financements » activé (`href: "/mes-financements"`) sur les 5 écrans existants.
+    - `e2e/demo.spec.ts` : étape « Je consulte mes financements » ajoutée à la suite du cas passant.
+  - **Déploiement** : build + push `localhost:5000/team04/frontend:dev`, `podman compose up -d --force-recreate frontend` ; `curl localhost:8080/mes-financements` renvoie 200 avec le contenu attendu. Contrat de déployabilité : aucune borne franchie. Démo Playwright (6 étapes, tout l'écran) : passe.
+  - **Signal PM Lab** : version 7 enregistrée (`moteur_avance: false`).
+  - **Commit** : à la fin de ce lot d'itérations (4 à 7).
 
 ---
+
+Toutes les itérations détaillées ci-dessus (4 à 7) ont été codées, déployées et signalées à la demande du développeur, qui a confirmé un temps restant d'1h pour ce lot. Les 6 écrans de la fiche prototype sont maintenant en ligne, dans une version vitrine simplifiée par rapport au prototype complet des cadreurs — voir les écarts ⚠️/✂️ notés en tête de ce fichier (charte visuelle, assistant IA de Vérifier une opportunité, calendrier sans grille mensuelle, absence de dépôt de documents et d'édition des montants).
 
 Le développeur valide ce plan avec les cadreurs avant `/iteration 1`.

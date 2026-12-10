@@ -10,7 +10,7 @@ const SECTIONS = [
   { label: "Vérifier une opportunité", href: "/verifier-une-opportunite", actif: false },
   { label: "Mon calendrier", href: null, actif: true },
   { label: "Mes dossiers", href: "/mes-dossiers", actif: false },
-  { label: "Mes financements", href: null, actif: false },
+  { label: "Mes financements", href: "/mes-financements", actif: false },
 ];
 
 const LIBELLE_TYPE: Record<TypeEcheance, string> = {
