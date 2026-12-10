@@ -49,7 +49,10 @@
     - `frontend/nginx.conf` — en-têtes de sécurité et CSP adaptée du gabarit de la plateforme (`script-src 'self'` ajouté, `localhost:8501`/`localhost:9000` retirés) — condition de déploiement, sinon la page rend blanche sans erreur serveur.
     - `podman-compose.yml` — fichier de déploiement à la racine, requis par la recette du serveur (réseau `core-network`, ports 8080/8081) — DoD point 4.
   - **Provisoire, à reprendre** : les 5 entrées de nav autres que « Tableau de bord » sont des libellés sans page ; les montants de la carte objectif sont en dur dans `page.tsx`, à remplacer par un appel à l'API quand une vraie source de données existe.
-  - **Statut du déploiement à la clôture de cette section** : la core-platform est en cours de démarrage sur la VM (lancée en arrière-plan) ; la construction/publication des images et le signal à PM Lab n'étaient pas encore faits au moment de `/expliquer-iteration`.
+  - **Déploiement** : images construites et publiées (`localhost:5000/team04/api:dev`, `.../frontend:dev`), `podman compose up -d` lancé avec succès. Vérifié depuis la machine : `localhost:8080/` sert le Tableau de bord, `localhost:8080/health`, `localhost:8080/sante`, `localhost:8081/health` et `localhost:8081/sante` répondent tous 200. `$URL_PUBLIQUE/health` et `/sante` restent à vérifier par le développeur dans son navigateur (demandé, non bloquant).
+  - **Signal PM Lab** : `./scripts/signaler-version.sh 1` exécuté avec succès (`moteur_avance: false` — la version est enregistrée, sans faire avancer l'étape du parcours).
+  - **Démo** (`e2e/demo.spec.ts`, hors DoD) : étape ajoutée pour vérifier l'affichage du Tableau de bord. `npx playwright test e2e/demo.spec.ts` passe en headless contre `localhost:8080`. `npm run demo` (mode `--headed`, prévu pour le pitch) échoue sur cette machine faute de serveur X — limite de cette VM, pas un défaut de la démo.
+  - **Commit** : `6c35f4c` (premier commit du code de l'équipe), poussé sur `main`.
 
 ## Itération 2 : La trésorière peut qualifier un appel à projets en quelques critères
 
