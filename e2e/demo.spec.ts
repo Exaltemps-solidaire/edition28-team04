@@ -16,4 +16,12 @@ test("Démo : le cas passant", async ({ page }) => {
     await expect(page.getByRole("heading", { name: /mes prochaines actions/i })).toBeVisible();
     await expect(page.getByText("Mes financements", { exact: true })).toBeVisible();
   });
+
+  await test.step("Je vérifie une opportunité favorable et je vois un score élevé", async () => {
+    await page.getByRole("link", { name: "Vérifier une opportunité" }).click();
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: "Vérifier cette opportunité" }).click();
+    await expect(page.getByRole("heading", { name: /score indicatif : 100 %/i })).toBeVisible();
+    await expect(page.getByText(/pas une éligibilité confirmée/i)).toBeVisible();
+  });
 });

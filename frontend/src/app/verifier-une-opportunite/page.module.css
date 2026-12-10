@@ -1,0 +1,65 @@
+.contenu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  padding: 40px 32px;
+  background: #ffffff;
+}
+
+.formulaire {
+  flex: 1 1 320px;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.formulaire label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.formulaire select {
+  font-size: 15px;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.formulaire button {
+  margin-top: 8px;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 999px;
+  background: var(--phenix-rouge);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.resultat {
+  flex: 1 1 320px;
+  max-width: 420px;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.avertissement {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--phenix-encre);
+  margin: 12px 0;
+}
+
+.resultat ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+}

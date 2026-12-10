@@ -1,14 +1,15 @@
 import Image from "next/image";
+import Link from "next/link";
 import styles from "./page.module.css";
 import { pourcentageObjectif } from "@/lib/objectif";
 
 const SECTIONS = [
-  { label: "Accueil", actif: true },
-  { label: "Trouver un financement", actif: false },
-  { label: "Vérifier une opportunité", actif: false },
-  { label: "Mon calendrier", actif: false },
-  { label: "Mes dossiers", actif: false },
-  { label: "Mes financements", actif: false },
+  { label: "Accueil", href: null, actif: true },
+  { label: "Trouver un financement", href: null, actif: false },
+  { label: "Vérifier une opportunité", href: "/verifier-une-opportunite", actif: false },
+  { label: "Mon calendrier", href: null, actif: false },
+  { label: "Mes dossiers", href: null, actif: false },
+  { label: "Mes financements", href: null, actif: false },
 ];
 
 // Libellés des actions rapides proposées à l'accueil (itération 2) : pas encore de lien fonctionnel.
@@ -80,14 +81,24 @@ export default function Accueil() {
       </section>
 
       <nav className={styles.nav}>
-        {SECTIONS.map((section) => (
-          <span
-            key={section.label}
-            className={`${styles.navLien} ${section.actif ? styles.navActif : ""}`}
-          >
-            {section.label}
-          </span>
-        ))}
+        {SECTIONS.map((section) =>
+          section.href ? (
+            <Link
+              key={section.label}
+              href={section.href}
+              className={`${styles.navLien} ${section.actif ? styles.navActif : ""}`}
+            >
+              {section.label}
+            </Link>
+          ) : (
+            <span
+              key={section.label}
+              className={`${styles.navLien} ${section.actif ? styles.navActif : ""}`}
+            >
+              {section.label}
+            </span>
+          ),
+        )}
       </nav>
     </div>
   );

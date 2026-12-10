@@ -97,11 +97,54 @@
 
 ---
 
-## À venir (non détaillé, ordre de priorité proposé — vitrine d'abord, logique métier reportée à l'étape Développement)
+## Itération 3 : La trésorière peut vérifier une opportunité avec un vrai score, sur un seul écran
+
+- **Temps restant au début** : 60 minutes (annoncé le 2026-12-10, à l'ouverture de l'itération 3).
+- **⚠️ Changement de priorité, décidé par le développeur le 2026-12-10** : après la demande d'un « prototype fonctionnel des MVP » (trop grosse pour le hackathon, cf. échange précédent), le développeur choisit de basculer **un seul écran** en profondeur plutôt que les 3 MVP en largeur. Les autres écrans vitrine (Trouver un financement, Mon calendrier, Mes dossiers, Mes financements) restent en attente — à confirmer avec les cadreurs que ce choix ne change pas l'ordre validé de la maquette.
+- **Dans le périmètre** : reprend le contenu détaillé de l'ancienne Itération 2 (« Qualifier un appel »), renommé à l'écran canonique **Vérifier une opportunité** (MVP2) :
+  - une page dédiée (`frontend/src/app/verifier-une-opportunite/page.tsx`), liée depuis la nav (qui devient le premier lien fonctionnel) ;
+  - un petit formulaire (public visé, territoire, type d'aide) et un résultat sous forme de score + liste de points à vérifier — jamais une éligibilité affirmée (contrainte de l'association) ;
+  - logique de scoring en dur (règles simples, pas d'IA ni d'appel à `llm.internal` dans le budget de cette itération).
+- **Hors périmètre** : connexion à une vraie base de financeurs, sauvegarde du résultat, les 4 autres écrans vitrine, l'assistant IA réel et le profil Phénix préenregistré.
+- **Critères d'acceptation** :
+  - Étant donné un appel à projets dont le public et le territoire correspondent à Phénix, quand la trésorière remplit le formulaire, alors le score affiché est élevé et les points à vérifier sont listés (jamais « éligible » tout court).
+  - Étant donné un appel hors critères (ex. autre région), quand elle le qualifie, alors le score affiché est bas, avec la raison.
+  - Étant donné le résultat affiché, quand on le lit, alors le texte renvoie explicitement à « vérifier sur la source officielle ».
+- **Hypothèse de l'équipe couverte** : aucune hypothèse formalisée dans la passation ; répond au premier point du job-to-be-done (« savoir vite si Phénix entre dans les critères »).
+- **Codage estimé** : 10 minutes.
+- **Fichiers prévus** : `frontend/src/app/verifier-une-opportunite/page.tsx`, un module de scoring pur testable (`frontend/src/lib/scoring.ts`), lien de nav dans `page.tsx`.
+- **Tests unitaires prévus** : 2 à 3, sur la fonction de scoring (cas favorable, cas défavorable, cas limite).
+- **Étapes ajoutées à la démo** : depuis l'Accueil, ouvrir « Vérifier une opportunité », remplir le formulaire avec un cas passant, vérifier le score affiché.
+- **Bilan** :
+  - Durée de codage réelle : environ 10 minutes (budget atteint, pas franchement dépassé — le développeur n'a pas été interrompu pour une décision de dépassement).
+  - Critères d'acceptation : les 3 satisfaits. Cas favorable (public « correspond », territoire « Pays d'Aix », aide « financière ») → score 100 %, aucun point bloquant. Cas défavorable (public « autre », territoire « autre », aide « autre ») → score 0 %, 2 points bloquants listés avec leur raison. Le résultat affiche toujours « Ceci n'est pas une éligibilité confirmée » et un point générique « vérifier sur la source officielle ». Vérifié par `npm test` (3 tests sur `qualifierOpportunite`) et par `e2e/demo.spec.ts` rejoué en vrai navigateur (Playwright, headless) contre le conteneur déployé — pas seulement un `curl`.
+  - Rien de reporté côté scoring : les 3 critères sont couverts. Reste hors périmètre comme prévu : les 4 autres écrans vitrine, la connexion à une vraie base de financeurs, l'IA réelle.
+  - **Deux bugs de déploiement trouvés et corrigés pendant la vérification** (non prévus au plan, découverts seulement maintenant car les itérations 1 et 2 n'avaient aucun JavaScript interactif à exécuter côté client) :
+    - ⚠️ La CSP posée en itération 1 (`script-src 'self'`) bloquait les scripts inline d'hydratation de Next.js (`__next_f.push(...)`), donc React ne s'hydratait sur **aucune** page (erreur #412) et le formulaire ne répondait jamais au clic. Corrigé en ajoutant `'unsafe-inline'` à `script-src` dans `frontend/nginx.conf` — un affaiblissement sciemment choisi faute de temps pour une alternative plus sûre (hashes CSP calculés au build, ou un serveur Node avec nonce au lieu de l'export statique), documenté en commentaire dans le fichier pour une itération future.
+    - `frontend/public/logo.png` était en permissions `600` sur l'hôte, copiées telles quelles dans l'image (403 chez nginx, qui tourne avec un utilisateur non-root). Corrigé par `chmod 644` sur le fichier source et par un `RUN chmod -R a+rX /usr/share/nginx/html` ajouté à `frontend/Dockerfile`, pour que le build soit robuste même si l'umask de l'hôte change.
+  - Le harnais n'a rien bloqué ni refusé : `./scripts/verifier-deployabilite.sh` ne signale aucune borne ; `npm test` passe (2 + 7 tests).
+  - **Modifications** :
+    - `frontend/src/lib/scoring.ts` — fonction pure `qualifierOpportunite` (points par public/territoire/type d'aide, liste de points à vérifier dont des points bloquants) — sert les 3 critères.
+    - `frontend/src/lib/scoring.test.ts` — 3 tests (favorable, défavorable, limite) — DoD point 2.
+    - `frontend/src/app/verifier-une-opportunite/page.tsx` — nouvel écran : formulaire + résultat (score, barre, points à vérifier, avertissement) — critères 1 à 3.
+    - `frontend/src/app/verifier-une-opportunite/page.module.css` — mise en page du formulaire et de la carte résultat.
+    - `frontend/src/app/page.tsx` — le lien de nav « Vérifier une opportunité » devient fonctionnel (`href` au lieu de `null`).
+    - `e2e/demo.spec.ts` — étape 4 ajoutée : ouvrir l'écran, soumettre le cas favorable, vérifier le score 100 % et l'avertissement.
+    - `frontend/nginx.conf` — CSP `script-src` élargie à `'unsafe-inline'` — corrige le bug d'hydratation ci-dessus, condition de fonctionnement du formulaire.
+    - `frontend/Dockerfile` — `RUN chmod -R a+rX /usr/share/nginx/html` ajouté après la copie des fichiers statiques — corrige le 403 sur `logo.png`.
+    - `frontend/public/logo.png` — permissions hôte corrigées (`644`) en complément du fix Dockerfile.
+  - **Provisoire, à reprendre** : le scoring est un barème en dur (pas de pondération configurable), pas de persistance du résultat, pas de lien vers une vraie fiche financeur. La CSP affaiblie (`'unsafe-inline'`) est à durcir dans une itération dédiée si le temps du hackathon le permet.
+  - **Déploiement** : image frontend reconstruite et publiée (`localhost:5000/team04/frontend:dev`), `podman compose up -d --force-recreate frontend` effectué (un message `pod already exists` est apparu mais sans conséquence : le conteneur a bien redémarré avec la nouvelle image, vérifié par `podman ps`). Vérifié depuis la machine : `localhost:8080/verifier-une-opportunite` répond 200, `logo.png` répond 200, `/health` et `/sante` (8080 et 8081) répondent 200, et `e2e/demo.spec.ts` rejoué en vrai navigateur confirme le scénario complet (nav → formulaire → score 100 %). `$URL_PUBLIQUE/health` et `/sante` restent à vérifier par le développeur dans son navigateur (demandé, non bloquant).
+  - **Signal PM Lab** : `./scripts/signaler-version.sh 3` exécuté avec succès (`moteur_avance: false`).
+  - **Démo** (`e2e/demo.spec.ts`, hors DoD) : étape 4 ajoutée et vérifiée en vrai navigateur (pas seulement un rendu serveur) — c'est ce test qui a révélé les deux bugs de déploiement ci-dessus.
+  - **Commit** : à faire juste après ce bilan.
+
+---
+
+## À venir (non détaillé, ordre de priorité proposé — vitrine, logique métier reportée à l'étape Développement sauf l'écran ci-dessus)
 
 3. Écran **Trouver un financement** (MVP1) : vitrine annuaire/recherche/filtres, données d'exemple, pas de vraie base.
-4. Écran **Vérifier une opportunité** (MVP2) : vitrine du formulaire + résultat (c'est l'ancien contenu de l'Itération 2 « Qualifier un appel » — scoring réel reporté à l'étape Développement).
-5. Écran **Mon calendrier** (MVP2) : vitrine du rétroplanning, données d'exemple.
+4. Écran **Mon calendrier** (MVP2) : vitrine du rétroplanning, données d'exemple.
 6. Écran **Mes dossiers** (MVP3) : vitrine checklist/documents/aide à la rédaction (regroupe les anciens « Blocs de texte » et « Kit de pièces », à partir du FDVA 2026).
 7. Écran **Mes financements** (MVP3) : vitrine demandes/montants obtenus/reste à financer.
 
