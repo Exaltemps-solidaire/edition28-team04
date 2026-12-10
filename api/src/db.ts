@@ -90,3 +90,8 @@ export async function mettreAJourFinancement(id: number, f: MiseAJourFinancement
   );
   return rows.length === 0 ? null : ligneVersFinancement(rows[0]);
 }
+
+export async function supprimerFinancement(id: number): Promise<boolean> {
+  const { rowCount } = await pool.query("DELETE FROM financements WHERE id = $1", [id]);
+  return (rowCount ?? 0) > 0;
+}

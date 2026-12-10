@@ -123,6 +123,22 @@ export default function MesFinancements() {
     }
   }
 
+  async function supprimerDemande(id: number) {
+    if (!window.confirm("Supprimer définitivement cette demande ?")) return;
+    setErreurEdition(null);
+    try {
+      const reponse = await fetch(`/api/v1/financements/${id}`, { method: "DELETE" });
+      if (!reponse.ok) {
+        const corps = await reponse.json().catch(() => null);
+        setErreurEdition(corps?.erreur ?? "La demande n'a pas pu être supprimée.");
+        return;
+      }
+      setDemandes((actuel) => (actuel ?? []).filter((d) => d.id !== id));
+    } catch {
+      setErreurEdition("Impossible de joindre l'API.");
+    }
+  }
+
   return (
     <div className={pageStyles.page}>
       <div className={pageStyles.accent} />
@@ -263,6 +279,9 @@ export default function MesFinancements() {
                   <td>
                     <button className={styles.bouton} type="button" onClick={() => demarrerEdition(demande)}>
                       Modifier
+                    </button>
+                    <button className={styles.bouton} type="button" onClick={() => supprimerDemande(demande.id)}>
+                      Supprimer
                     </button>
                   </td>
                 </tr>

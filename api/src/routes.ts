@@ -1,7 +1,7 @@
 // Routage de l'API. Le proxy d'entrée envoie /api/... à ce service sans retirer le préfixe :
 // les routes métier se déclarent donc sous /api/v1/... ; /health et /sante restent à la racine
 // (port 8081), et ne touchent jamais la base (route 5 du contrat de déployabilité).
-import { ajouterFinancement, listerFinancements, mettreAJourFinancement } from "./db.ts";
+import { ajouterFinancement, listerFinancements, mettreAJourFinancement, supprimerFinancement } from "./db.ts";
 import { validerFinancement, validerMiseAJourFinancement } from "./financements.ts";
 
 export type Reponse = { statut: number; corps?: unknown };
@@ -49,6 +49,14 @@ export async function router(methode: string, url: string, corpsBrut?: string): 
       return { statut: 404, corps: { erreur: "demande introuvable" } };
     }
     return { statut: 200, corps: misAJour };
+  }
+
+  if (methode === "DELETE" && correspondanceId) {
+    const supprime = await supprimerFinancement(Number(correspondanceId[1]));
+    if (!supprime) {
+      return { statut: 404, corps: { erreur: "demande introuvable" } };
+    }
+    return { statut: 204 };
   }
 
   return { statut: 404 };

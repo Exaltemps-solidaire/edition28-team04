@@ -434,4 +434,30 @@ Le développeur a transmis un prototype HTML complet déclaré comme « design g
   - **Signal PM Lab** : `./scripts/signaler-version.sh 12` → à exécuter juste après ce bilan.
   - **Reporté** : supprimer une demande (itération 13), étapes de démo Playwright pour l'ajout (itération 11) et la modification (celle-ci), teintes neutres par écran non reprises depuis l'itération 10.
 
+## Itération 13 : La trésorière supprime une demande
+
+- **Temps restant au début** : plus de 45 minutes (annoncé au début du lot 11-13, non redemandé depuis, sur décision du développeur).
+- **Dans le périmètre** : route `DELETE /api/v1/financements/:id` (204 si supprimée, 404 si id inconnu), bouton « Supprimer » par ligne du tableau avec confirmation (`window.confirm`) avant l'appel.
+- **Hors périmètre** : suppression groupée, corbeille/annulation après coup, archivage.
+- **Critères d'acceptation** :
+  - Étant donné une demande existante, quand je clique « Supprimer » et confirme, alors un `DELETE /api/v1/financements/:id` est envoyé et la ligne disparaît du tableau sans recharger la page.
+  - Étant donné un id inconnu, quand `DELETE` est appelé, alors je reçois 404.
+  - Étant donné la confirmation refusée, quand je clique « Supprimer » puis annule la boîte de dialogue, alors aucun appel n'est envoyé et la ligne reste affichée.
+- **Hypothèse de l'équipe couverte** : aucune ; dernière étape du CRUD demandé par le développeur.
+- **Codage estimé** : 10 minutes.
+- **Fichiers prévus** : `api/src/db.ts`, `api/src/routes.ts`, `frontend/src/app/mes-financements/page.tsx`.
+- **Tests unitaires prévus** : aucun. `supprimerFinancement` est un accès base pur (comme `ajouterFinancement`/`mettreAJourFinancement`, déjà non testés unitairement par convention depuis l'itération 9) ; pas de nouvelle logique métier pure à couvrir.
+- **Étapes ajoutées à la démo** : aucune cette fois (reporté, comme l'ajout et la modification des itérations précédentes).
+- **Bilan** :
+  - Codage réel : moins d'1 minute, largement dans le budget.
+  - Les 3 critères sont satisfaits : vérifié en direct contre l'API déployée avec une ligne jetable créée pour le test (`POST` puis `DELETE /api/v1/financements/9` → 204, `GET` suivant confirme son absence) ; `DELETE /api/v1/financements/999999` → 404 ; le troisième critère (confirmation annulée) est garanti par construction (`window.confirm` bloque l'exécution de `supprimerDemande` avant tout appel réseau si l'utilisateur annule) — non reproductible par `curl`, vérifié par lecture du code.
+  - `npm test` (racine) : 2+6 fichiers, 9+17 = 26 tests, tous verts (aucun changement, conforme au plan de ne pas ajouter de test). `./scripts/verifier-deployabilite.sh` : aucune borne franchie.
+  - **Modifications** :
+    - `api/src/db.ts` : `supprimerFinancement(id)` — `DELETE ... ` et renvoie si une ligne a été touchée — sert les critères 1 et 2.
+    - `api/src/routes.ts` : route `DELETE /api/v1/financements/:id` (204/404 selon le résultat) — sert les critères 1 et 2.
+    - `frontend/src/app/mes-financements/page.tsx` : fonction `supprimerDemande` (confirmation puis `DELETE`, retrait local de la ligne en cas de succès, message d'erreur sinon), bouton « Supprimer » ajouté à côté de « Modifier » — sert les 3 critères.
+  - Déploiement vérifié : build + push de `api` et `frontend`, `podman compose up -d --force-recreate` (les deux services), `curl localhost:8081/health` → 200. `$URL_PUBLIQUE/health` et `/sante` restent à vérifier par le développeur dans son navigateur (demandé, non bloquant).
+  - **Signal PM Lab** : `./scripts/signaler-version.sh 13` → à exécuter juste après ce bilan.
+  - **Reporté** : le CRUD financements est maintenant complet (créer/lister/modifier/supprimer, les 4 itérations 9/11/12/13) ; restent en attente les étapes de démo Playwright pour ajout/modification/suppression (jamais ajoutées faute de temps dédié dans ces 3 itérations), et les teintes neutres par écran non reprises depuis l'itération 10.
+
 Le développeur valide ce plan avec les cadreurs avant `/iteration 1`.
