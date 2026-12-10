@@ -18,7 +18,20 @@ const SECTIONS = [
 
 export default function TrouverUnFinancement() {
   const [terme, setTerme] = useState("");
+  const [reperees, setReperees] = useState<Set<string>>(new Set());
   const resultats = filtrerOpportunites(OPPORTUNITES, terme);
+
+  function basculerReperage(nom: string) {
+    setReperees((precedent) => {
+      const suivant = new Set(precedent);
+      if (suivant.has(nom)) {
+        suivant.delete(nom);
+      } else {
+        suivant.add(nom);
+      }
+      return suivant;
+    });
+  }
 
   return (
     <div className={pageStyles.page}>
@@ -44,18 +57,31 @@ export default function TrouverUnFinancement() {
         </p>
 
         <ul className={styles.liste}>
-          {resultats.map((o) => (
-            <li key={o.nom} className={styles.carte}>
-              <div className={styles.carteEntete}>
-                <strong>{o.nom}</strong>
-                <span className={styles.type}>{o.type}</span>
-              </div>
-              <p className={styles.organisme}>{o.organisme}</p>
-              <p className={styles.details}>
-                Jusqu&apos;à {o.montantMax.toLocaleString("fr-FR")} € · clôture {o.cloture}
-              </p>
-            </li>
-          ))}
+          {resultats.map((o) => {
+            const repere = reperees.has(o.nom);
+            return (
+              <li key={o.nom}>
+                <button
+                  type="button"
+                  className={`${styles.carte} ${repere ? styles.carteReperee : ""}`}
+                  aria-pressed={repere}
+                  onClick={() => basculerReperage(o.nom)}
+                >
+                  <div className={styles.carteEntete}>
+                    <strong>
+                      {repere ? "★ " : ""}
+                      {o.nom}
+                    </strong>
+                    <span className={styles.type}>{o.type}</span>
+                  </div>
+                  <p className={styles.organisme}>{o.organisme}</p>
+                  <p className={styles.details}>
+                    Jusqu&apos;à {o.montantMax.toLocaleString("fr-FR")} € · clôture {o.cloture}
+                  </p>
+                </button>
+              </li>
+            );
+          })}
         </ul>
       </section>
 

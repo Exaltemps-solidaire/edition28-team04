@@ -267,4 +267,40 @@
 
 Toutes les itérations détaillées ci-dessus (4 à 7) ont été codées, déployées et signalées à la demande du développeur, qui a confirmé un temps restant d'1h pour ce lot. Les 6 écrans de la fiche prototype sont maintenant en ligne, dans une version vitrine simplifiée par rapport au prototype complet des cadreurs — voir les écarts ⚠️/✂️ notés en tête de ce fichier (charte visuelle, assistant IA de Vérifier une opportunité, calendrier sans grille mensuelle, absence de dépôt de documents et d'édition des montants).
 
+## Note : demande du développeur le 2026-12-10 (après l'itération 7)
+
+Le développeur a demandé en un seul message : plus d'éléments cliquables sur les écrans existants, un CRUD complet (ajouter/modifier/supprimer un financement), et une refonte graphique complète du site façon commelesautres.org en orange/noir. ✂️ Trop gros pour une itération, et les trois chantiers n'ont pas la même taille : signalé au développeur, qui a confirmé qu'il reste plus d'1h et choisi de prioriser le premier chantier (interactivité sur l'existant, dans la charte Phénix actuelle). Le CRUD financements est noté en « À venir » : il demande une vraie persistance (API + Postgres), donc une entrée `adr.md` et plusieurs itérations, pas un ajout en mémoire qui donnerait une fausse impression de sauvegarde. La refonte graphique façon commelesautres.org est écartée : site vitrine public pour association (dons, newsletter, mega-menus) sans rapport avec l'outil interne de suivi de financements de la passation, et qui écraserait la charte déjà validée par les cadreurs.
+
+## Itération 8 : La trésorière peut cocher une étape de dossier et repérer une opportunité
+
+- **Dans le périmètre** : rendre interactifs deux écrans déjà en ligne, sans toucher à la charte visuelle ni à la structure de page. Sur Mes dossiers : cliquer sur une étape bascule son état (faite ↔ à faire), la barre de progression et le % se recalculent immédiatement. Sur Trouver un financement : cliquer sur une carte la marque comme « repérée » (mise en avant visuelle), un reclic annule.
+- **Hors périmètre** : toute sauvegarde réelle (état remis à zéro au rechargement, clairement assumé comme démonstratif) ; CRUD financements ; refonte graphique.
+- **Critères d'acceptation** :
+  - Étant donné le dossier « Fonctionnement sport 2027 » (1/4 étape faite, 25 %), quand je clique sur une étape « à faire », alors elle passe « faite » et la progression affiche 50 %, puis un reclic revient à 25 %.
+  - Étant donné la liste des opportunités, quand je clique sur une carte, alors elle s'affiche comme repérée (style distinct), et un reclic annule l'état.
+  - Étant donné ces interactions, quand je recharge la page, alors tout revient à l'état d'origine (pas de fausse persistance).
+- **Hypothèse de l'équipe couverte** : aucune formalisée ; répond à la demande du développeur d'une meilleure « vision fonctionnelle » sur les écrans déjà livrés.
+- **Codage estimé** : 10 minutes.
+- **Fichiers prévus** : `frontend/src/lib/dossiers.ts` (fonction pure de bascule d'étape), `frontend/src/lib/dossiers.test.ts`, `frontend/src/app/mes-dossiers/page.tsx` (passage en composant client), `frontend/src/app/mes-dossiers/page.module.css`, `frontend/src/app/trouver-un-financement/page.tsx` (état de repérage), `frontend/src/app/trouver-un-financement/page.module.css`.
+- **Tests unitaires prévus** : 2, sur la fonction pure de bascule d'étape (bascule faite→à-faire et inverse, n'affecte pas les autres étapes).
+- **Étapes ajoutées à la démo** : sur Mes dossiers, cocher une étape et vérifier que le % change.
+- **Bilan** : Codage réel : 1 minute, sans dépassement. Les 3 critères sont satisfaits : cliquer sur « Mettre à jour les comptes approuvés » (faite) du dossier « Fonctionnement sport 2027 » la repasse « à faire » et la progression passe de 25 % à 0 %, un reclic revient à 25 % ; cliquer sur une carte d'opportunité la marque « repérée » (étoile + contour orange), un reclic annule ; un rechargement de page remet tout à l'état d'origine (state React non persisté, assumé comme démonstratif).
+  - **Modifications** :
+    - `frontend/src/lib/dossiers.ts` : nouvelle fonction pure `basculerEtape(dossier, index)`, immuable (retourne un nouveau dossier). Sert le critère 1.
+    - `frontend/src/lib/dossiers.test.ts` : 2 tests ajoutés (bascule à-faire→faite, bascule faite→à-faire, sans effet sur les autres étapes). Sert le point 2 de la DoD.
+    - `frontend/src/app/mes-dossiers/page.tsx` : passage en composant client (`"use client"`), état local `dossiers`, chaque étape devient un `<button aria-pressed>` qui appelle `basculerEtape`. Sert les critères 1 et 3.
+    - `frontend/src/app/mes-dossiers/page.module.css` : styles du bouton d'étape (hover, focus-visible orange), sans changer la charte.
+    - `frontend/src/app/trouver-un-financement/page.tsx` : état local `reperees` (Set de noms), chaque carte devient un `<button aria-pressed>` qui bascule le repérage (étoile + style). Sert les critères 2 et 3.
+    - `frontend/src/app/trouver-un-financement/page.module.css` : la carte passe de `<li>` à `<button>` stylé (reset des styles natifs), classe `.carteReperee` (contour + ombre orange).
+    - `e2e/demo.spec.ts` : étape « Je coche une étape et je vois la progression changer » ajoutée.
+  - **Provisoire, à reprendre** : aucune des deux interactions n'est sauvegardée (ni en base, ni en `localStorage`) — assumé explicitement dans le plan, pas une omission. Le CRUD financements avec vraie persistance reste en « À venir ».
+  - **Déploiement** : build + push `localhost:5000/team04/frontend:dev`, `podman compose up -d --force-recreate frontend` (message bénin habituel `pod already exists`, sans conséquence). Vérifié : `localhost:8080/mes-dossiers` répond 200 et contient la classe `etapeBouton`. Contrat de déployabilité : aucune borne franchie. Démo Playwright (8 étapes) : passe.
+  - **Signal PM Lab** : version 8 enregistrée (`moteur_avance: false`).
+  - **Commit** : à faire juste après ce bilan.
+
+## À venir
+
+- CRUD financements (ajouter/modifier/supprimer une demande), avec persistance réelle côté API + Postgres — nécessite une entrée `adr.md` avant de coder, étalé sur plusieurs itérations (schéma + route de lecture/écriture, puis formulaire relié).
+- Revoir la charte visuelle (couleurs/polices exactes de la fiche) si le temps le permet, dans un polish ciblé — pas une refonte complète façon autre site.
+
 Le développeur valide ce plan avec les cadreurs avant `/iteration 1`.

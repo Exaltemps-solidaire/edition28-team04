@@ -66,3 +66,12 @@ export function progression(dossier: Dossier): number {
   const faites = dossier.etapes.filter((e) => e.etat === "faite").length;
   return Math.round((faites / dossier.etapes.length) * 100);
 }
+
+export function basculerEtape(dossier: Dossier, index: number): Dossier {
+  return {
+    ...dossier,
+    etapes: dossier.etapes.map((etape, i) =>
+      i === index ? { ...etape, etat: etape.etat === "faite" ? "a-faire" : "faite" } : etape,
+    ),
+  };
+}

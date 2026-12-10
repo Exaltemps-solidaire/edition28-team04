@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { progression, type Dossier } from "./dossiers";
+import { basculerEtape, progression, type Dossier } from "./dossiers";
 
 describe("progression", () => {
   it("renvoie 0 % quand aucune étape n'est faite", () => {
@@ -30,5 +30,30 @@ describe("progression", () => {
       documents: [],
     };
     expect(progression(dossier)).toBe(25);
+  });
+});
+
+describe("basculerEtape", () => {
+  const dossier: Dossier = {
+    titre: "Test",
+    financeur: "Test",
+    dateLimite: "demain",
+    etapes: [
+      { libelle: "a", etat: "a-faire" },
+      { libelle: "b", etat: "faite" },
+    ],
+    documents: [],
+  };
+
+  it("bascule une étape à faire vers faite sans toucher les autres", () => {
+    const resultat = basculerEtape(dossier, 0);
+    expect(resultat.etapes[0].etat).toBe("faite");
+    expect(resultat.etapes[1].etat).toBe("faite");
+  });
+
+  it("bascule une étape faite vers à faire", () => {
+    const resultat = basculerEtape(dossier, 1);
+    expect(resultat.etapes[1].etat).toBe("a-faire");
+    expect(resultat.etapes[0].etat).toBe("a-faire");
   });
 });

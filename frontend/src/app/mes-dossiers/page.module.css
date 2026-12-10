@@ -68,7 +68,29 @@
 }
 
 .etapes li {
-  padding: 4px 0;
+  padding: 2px 0;
+}
+
+.etapeBouton {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.etapeBouton:hover {
+  background: #f3f3f3;
+}
+
+.etapeBouton:focus-visible {
+  outline: 2px solid var(--phenix-orange, #ef5b25);
+  outline-offset: 2px;
 }
 
 .etapeFaite {

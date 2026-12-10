@@ -44,6 +44,11 @@ test("Démo : le cas passant", async ({ page }) => {
     await expect(page.getByText("Devis transport et hébergement")).toBeVisible();
   });
 
+  await test.step("Je coche une étape et je vois la progression changer", async () => {
+    await page.getByRole("button", { name: /Mettre à jour les comptes approuvés/ }).click();
+    await expect(page.getByText("0 %").first()).toBeVisible();
+  });
+
   await test.step("Je consulte mes financements", async () => {
     await page.getByRole("link", { name: "Mes financements" }).click();
     await expect(page.getByText("Reste à financer")).toBeVisible();

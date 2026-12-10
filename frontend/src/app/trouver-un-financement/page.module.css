@@ -29,13 +29,38 @@
   margin: 0;
 }
 
-.carte {
+.liste > li {
+  display: flex;
   flex: 1 1 280px;
   max-width: 360px;
+}
+
+.carte {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: #ffffff;
   border: 1px solid #e5e5e5;
   border-radius: 12px;
   padding: 16px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: border-color 150ms, box-shadow 150ms;
+}
+
+.carte:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.carte:focus-visible {
+  outline: 2px solid var(--phenix-orange);
+  outline-offset: 2px;
+}
+
+.carteReperee {
+  border-color: var(--phenix-orange);
+  box-shadow: 0 0 0 2px var(--phenix-orange);
 }
 
 .carteEntete {

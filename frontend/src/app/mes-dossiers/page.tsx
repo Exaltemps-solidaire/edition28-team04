@@ -1,6 +1,9 @@
+"use client";
+
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { DOSSIERS, progression, type StatutDocument } from "@/lib/dossiers";
+import { basculerEtape, DOSSIERS, progression, type StatutDocument } from "@/lib/dossiers";
 import pageStyles from "../page.module.css";
 import styles from "./page.module.css";
 
@@ -20,6 +23,14 @@ const LIBELLE_STATUT: Record<StatutDocument, string> = {
 };
 
 export default function MesDossiers() {
+  const [dossiers, setDossiers] = useState(DOSSIERS);
+
+  function surClicEtape(indexDossier: number, indexEtape: number) {
+    setDossiers((precedent) =>
+      precedent.map((dossier, i) => (i === indexDossier ? basculerEtape(dossier, indexEtape) : dossier)),
+    );
+  }
+
   return (
     <div className={pageStyles.page}>
       <div className={pageStyles.accent} />
@@ -32,7 +43,7 @@ export default function MesDossiers() {
       </header>
 
       <section className={styles.contenu}>
-        {DOSSIERS.map((dossier) => (
+        {dossiers.map((dossier, indexDossier) => (
           <article key={dossier.titre} className={styles.dossier}>
             <header className={styles.enteteDossier}>
               <div>
@@ -53,10 +64,17 @@ export default function MesDossiers() {
               <div>
                 <h3>Étapes</h3>
                 <ul className={styles.etapes}>
-                  {dossier.etapes.map((etape) => (
-                    <li key={etape.libelle} className={etape.etat === "faite" ? styles.etapeFaite : undefined}>
-                      <span className={styles.coche}>{etape.etat === "faite" ? "✅" : "☐"}</span>
-                      {etape.libelle}
+                  {dossier.etapes.map((etape, indexEtape) => (
+                    <li key={etape.libelle}>
+                      <button
+                        type="button"
+                        className={`${styles.etapeBouton} ${etape.etat === "faite" ? styles.etapeFaite : ""}`}
+                        aria-pressed={etape.etat === "faite"}
+                        onClick={() => surClicEtape(indexDossier, indexEtape)}
+                      >
+                        <span className={styles.coche}>{etape.etat === "faite" ? "✅" : "☐"}</span>
+                        {etape.libelle}
+                      </button>
                     </li>
                   ))}
                 </ul>
