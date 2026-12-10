@@ -48,3 +48,29 @@ export function validerFinancement(donnees: unknown): ResultatValidation {
     },
   };
 }
+
+export interface MiseAJourFinancement {
+  etape: EtapeDemande;
+  obtenu: number | null;
+}
+
+export type ResultatValidationMiseAJour =
+  | { ok: true; valeur: MiseAJourFinancement }
+  | { ok: false; erreur: string };
+
+export function validerMiseAJourFinancement(donnees: unknown): ResultatValidationMiseAJour {
+  if (typeof donnees !== "object" || donnees === null) {
+    return { ok: false, erreur: "corps JSON attendu" };
+  }
+  const d = donnees as Record<string, unknown>;
+
+  if (typeof d.etape !== "string" || !ETAPES_VALIDES.includes(d.etape as EtapeDemande)) {
+    return { ok: false, erreur: `étape invalide, attendu : ${ETAPES_VALIDES.join(", ")}` };
+  }
+  const obtenuBrut = d.obtenu ?? null;
+  if (obtenuBrut !== null && (typeof obtenuBrut !== "number" || !Number.isFinite(obtenuBrut))) {
+    return { ok: false, erreur: "montant obtenu invalide" };
+  }
+
+  return { ok: true, valeur: { etape: d.etape as EtapeDemande, obtenu: obtenuBrut } };
+}

@@ -51,6 +51,10 @@ export default function MesFinancements() {
   const [projet, setProjet] = useState("");
   const [etape, setEtape] = useState<EtapeDemande>("a-qualifier");
   const [montant, setMontant] = useState("");
+  const [enEdition, setEnEdition] = useState<number | null>(null);
+  const [etapeEdition, setEtapeEdition] = useState<EtapeDemande>("a-qualifier");
+  const [obtenuEdition, setObtenuEdition] = useState("");
+  const [erreurEdition, setErreurEdition] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/v1/financements")
@@ -86,6 +90,36 @@ export default function MesFinancements() {
       setErreurEnvoi("Impossible de joindre l'API.");
     } finally {
       setEnvoiEnCours(false);
+    }
+  }
+
+  function demarrerEdition(demande: DemandeApi) {
+    setEnEdition(demande.id);
+    setEtapeEdition(demande.etape);
+    setObtenuEdition(demande.obtenu !== null ? String(demande.obtenu) : "");
+    setErreurEdition(null);
+  }
+
+  async function enregistrerEdition(id: number) {
+    setErreurEdition(null);
+    try {
+      const reponse = await fetch(`/api/v1/financements/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          etape: etapeEdition,
+          obtenu: obtenuEdition === "" ? null : Number(obtenuEdition),
+        }),
+      });
+      const corps = await reponse.json();
+      if (!reponse.ok) {
+        setErreurEdition(corps.erreur ?? "La demande n'a pas pu être modifiée.");
+        return;
+      }
+      setDemandes((actuel) => (actuel ?? []).map((d) => (d.id === id ? (corps as DemandeApi) : d)));
+      setEnEdition(null);
+    } catch {
+      setErreurEdition("Impossible de joindre l'API.");
     }
   }
 
@@ -165,6 +199,7 @@ export default function MesFinancements() {
 
         <h2 className={styles.titreTableau}>Toutes les demandes</h2>
         {erreurChargement && <p className={styles.erreur}>{erreurChargement}</p>}
+        {erreurEdition && <p className={styles.erreur}>{erreurEdition}</p>}
         <table className={styles.tableau}>
           <thead>
             <tr>
@@ -173,20 +208,66 @@ export default function MesFinancements() {
               <th>Étape</th>
               <th>Demandé</th>
               <th>Obtenu</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
-            {(demandes ?? []).map((demande) => (
-              <tr key={demande.id}>
-                <td>{demande.financeur}</td>
-                <td>{demande.projet}</td>
-                <td>
-                  <span className={`${styles.etape} ${styles[demande.etape]}`}>{LIBELLE_ETAPE[demande.etape]}</span>
-                </td>
-                <td>{euros(demande.demande)}</td>
-                <td>{demande.obtenu !== null ? euros(demande.obtenu) : "—"}</td>
-              </tr>
-            ))}
+            {(demandes ?? []).map((demande) =>
+              enEdition === demande.id ? (
+                <tr key={demande.id}>
+                  <td>{demande.financeur}</td>
+                  <td>{demande.projet}</td>
+                  <td>
+                    <select
+                      className={styles.champ}
+                      value={etapeEdition}
+                      onChange={(e) => setEtapeEdition(e.target.value as EtapeDemande)}
+                    >
+                      {ETAPES.map((e) => (
+                        <option key={e} value={e}>
+                          {LIBELLE_ETAPE[e]}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+                  <td>{euros(demande.demande)}</td>
+                  <td>
+                    <input
+                      className={styles.champ}
+                      type="number"
+                      min="0"
+                      step="100"
+                      placeholder="Montant obtenu (€)"
+                      value={obtenuEdition}
+                      onChange={(e) => setObtenuEdition(e.target.value)}
+                    />
+                  </td>
+                  <td>
+                    <button className={styles.bouton} type="button" onClick={() => enregistrerEdition(demande.id)}>
+                      Enregistrer
+                    </button>
+                    <button className={styles.bouton} type="button" onClick={() => setEnEdition(null)}>
+                      Annuler
+                    </button>
+                  </td>
+                </tr>
+              ) : (
+                <tr key={demande.id}>
+                  <td>{demande.financeur}</td>
+                  <td>{demande.projet}</td>
+                  <td>
+                    <span className={`${styles.etape} ${styles[demande.etape]}`}>{LIBELLE_ETAPE[demande.etape]}</span>
+                  </td>
+                  <td>{euros(demande.demande)}</td>
+                  <td>{demande.obtenu !== null ? euros(demande.obtenu) : "—"}</td>
+                  <td>
+                    <button className={styles.bouton} type="button" onClick={() => demarrerEdition(demande)}>
+                      Modifier
+                    </button>
+                  </td>
+                </tr>
+              ),
+            )}
           </tbody>
         </table>
         {demandes === null && !erreurChargement && <p className={styles.chargement}>Chargement…</p>}

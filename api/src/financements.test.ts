@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validerFinancement } from "./financements.ts";
+import { validerFinancement, validerMiseAJourFinancement } from "./financements.ts";
 
 describe("validerFinancement", () => {
   it("accepte une demande valide", () => {
@@ -29,6 +29,23 @@ describe("validerFinancement", () => {
 
   it("rejette une étape inconnue", () => {
     const resultat = validerFinancement({ financeur: "X", projet: "Y", etape: "en-cours", demande: 100 });
+    expect(resultat.ok).toBe(false);
+  });
+});
+
+describe("validerMiseAJourFinancement", () => {
+  it("accepte une étape et un montant obtenu valides", () => {
+    const resultat = validerMiseAJourFinancement({ etape: "accorde", obtenu: 4000 });
+    expect(resultat).toEqual({ ok: true, valeur: { etape: "accorde", obtenu: 4000 } });
+  });
+
+  it("accepte un montant obtenu absent (null)", () => {
+    const resultat = validerMiseAJourFinancement({ etape: "depose" });
+    expect(resultat).toEqual({ ok: true, valeur: { etape: "depose", obtenu: null } });
+  });
+
+  it("rejette une étape inconnue", () => {
+    const resultat = validerMiseAJourFinancement({ etape: "en-cours", obtenu: 100 });
     expect(resultat.ok).toBe(false);
   });
 });

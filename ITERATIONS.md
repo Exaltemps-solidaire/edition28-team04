@@ -406,4 +406,32 @@ Le développeur a transmis un prototype HTML complet déclaré comme « design g
   - **Signal PM Lab** : `./scripts/signaler-version.sh 11` → à exécuter juste après ce bilan.
   - **Reporté** : modifier une demande (itération 12), supprimer une demande (itération 13), étape de démo Playwright pour le nouveau formulaire, teintes neutres par écran non reprises depuis l'itération 10.
 
+## Itération 12 : La trésorière modifie l'étape et le montant obtenu d'une demande
+
+- **Temps restant au début** : plus de 45 minutes (annoncé au début du lot d'itérations 11-13, non redemandé entre 11 et 12 sur décision du développeur).
+- **Dans le périmètre** : route `PUT /api/v1/financements/:id` (valide étape + montant obtenu, 400 si invalide, 404 si id inconnu), bouton « Modifier » par ligne du tableau qui bascule la ligne en édition (select étape + champ montant obtenu), boutons « Enregistrer »/« Annuler ».
+- **Hors périmètre** : modifier financeur/projet/montant demandé (seuls étape et obtenu changent après création, cohérent avec le cycle de vie d'une demande), suppression (itération 13), validation front au-delà du natif.
+- **Critères d'acceptation** :
+  - Étant donné une demande existante, quand je clique « Modifier » puis change l'étape et le montant obtenu et « Enregistrer », alors un `PUT /api/v1/financements/:id` est envoyé et la ligne du tableau reflète la mise à jour sans recharger la page.
+  - Étant donné un corps invalide (étape inconnue), quand `PUT` est appelé, alors je reçois 400 et rien n'est modifié.
+  - Étant donné un id inconnu, quand `PUT` est appelé, alors je reçois 404.
+- **Hypothèse de l'équipe couverte** : aucune ; suite du CRUD demandé par le développeur.
+- **Codage estimé** : 10 minutes.
+- **Fichiers prévus** : `api/src/financements.ts`, `api/src/financements.test.ts`, `api/src/db.ts`, `api/src/routes.ts`, `frontend/src/app/mes-financements/page.tsx`.
+- **Tests unitaires prévus** : 3, sur `validerMiseAJourFinancement` (valide avec obtenu, valide sans obtenu, étape inconnue).
+- **Étapes ajoutées à la démo** : aucune cette fois (reporté, comme l'étape d'ajout de l'itération 11).
+- **Bilan** :
+  - Codage réel : 1 minute, largement dans le budget.
+  - Les 3 critères sont satisfaits, vérifiés en direct contre l'API déployée : `PUT /api/v1/financements/4` avec `{"etape":"accorde","obtenu":2500}` → 200 et la ligne mise à jour (puis repassée à son état d'origine `depose`/`null` pour ne pas polluer la démo) ; `PUT` avec `{"etape":"inconnue"}` → 400 ; `PUT /api/v1/financements/9999` → 404. Le bouton « Modifier », le select d'étape et les boutons « Enregistrer »/« Annuler » sont confirmés présents dans le bundle JS déployé (`frontend/out/_next/static/chunks/*.js`) — pas visibles par un simple `curl` du HTML, puisque le tableau est rendu côté client après le fetch (comportement déjà établi depuis l'itération 11, pas une régression).
+  - `npm test` (racine) : 2+6 fichiers, 9+17 = 26 tests, tous verts (3 nouveaux tests sur `validerMiseAJourFinancement`). `./scripts/verifier-deployabilite.sh` : aucune borne franchie.
+  - **Modifications** :
+    - `api/src/financements.ts` : `MiseAJourFinancement` + `validerMiseAJourFinancement` (étape obligatoire, obtenu optionnel) — sert les critères 1 et 2.
+    - `api/src/financements.test.ts` : 3 tests sur `validerMiseAJourFinancement` — DoD point 2.
+    - `api/src/db.ts` : `mettreAJourFinancement(id, f)` — `UPDATE ... RETURNING`, renvoie `null` si aucune ligne touchée — sert les critères 1 et 3.
+    - `api/src/routes.ts` : route `PUT /api/v1/financements/:id` (extraction de l'id par expression régulière sur le chemin, 400/404/200 selon le cas) — sert les 3 critères.
+    - `frontend/src/app/mes-financements/page.tsx` : état d'édition par ligne (`enEdition`/`etapeEdition`/`obtenuEdition`/`erreurEdition`), fonctions `demarrerEdition`/`enregistrerEdition`, ligne de tableau conditionnelle (affichage normal ou formulaire d'édition inline) — sert le critère 1.
+  - Déploiement vérifié : build + push de `api` et `frontend` (les deux images ont changé), `podman compose up -d --force-recreate` (sans argument de service, les deux redéployés ensemble), `curl localhost:8081/health` → 200. `$URL_PUBLIQUE/health` et `/sante` restent à vérifier par le développeur dans son navigateur (demandé, non bloquant).
+  - **Signal PM Lab** : `./scripts/signaler-version.sh 12` → à exécuter juste après ce bilan.
+  - **Reporté** : supprimer une demande (itération 13), étapes de démo Playwright pour l'ajout (itération 11) et la modification (celle-ci), teintes neutres par écran non reprises depuis l'itération 10.
+
 Le développeur valide ce plan avec les cadreurs avant `/iteration 1`.

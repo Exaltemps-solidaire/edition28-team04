@@ -3,7 +3,7 @@
 // métier de financements.ts et vérifiée manuellement au déploiement (pas d'intégration
 // pendant le hackathon, voir CLAUDE.md du projet).
 import { Pool } from "pg";
-import type { EtapeDemande, FinancementEntree } from "./financements.ts";
+import type { EtapeDemande, FinancementEntree, MiseAJourFinancement } from "./financements.ts";
 
 export interface Financement extends FinancementEntree {
   id: number;
@@ -80,4 +80,13 @@ export async function ajouterFinancement(f: FinancementEntree): Promise<Financem
     [f.financeur, f.projet, f.etape, f.demande, f.obtenu],
   );
   return ligneVersFinancement(rows[0]);
+}
+
+export async function mettreAJourFinancement(id: number, f: MiseAJourFinancement): Promise<Financement | null> {
+  const { rows } = await pool.query(
+    `UPDATE financements SET etape = $1, obtenu = $2 WHERE id = $3
+     RETURNING id, financeur, projet, etape, demande, obtenu`,
+    [f.etape, f.obtenu, id],
+  );
+  return rows.length === 0 ? null : ligneVersFinancement(rows[0]);
 }
