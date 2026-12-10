@@ -178,9 +178,38 @@
   - **Signal PM Lab** : `./scripts/signaler-version.sh 4` exécuté avec succès (`moteur_avance: false`).
   - **Commit** : à faire juste après ce bilan.
 
+## Itération 5 : La trésorière voit ses prochaines échéances, classées par type
+
+- **Dans le périmètre** : nouvelle page `/mon-calendrier` (MVP2), vitrine simplifiée (pas de grille mensuelle) : liste chronologique des échéances d'exemple de la fiche (clôtures de financeurs, dates limites de dossiers, tâches), triées par date, chacune avec une pastille de couleur selon son type (orange = clôture, bleu = date limite, jaune = tâche) et une légende. Lien de nav devient fonctionnel.
+- **Hors périmètre** : vue mensuelle en grille avec navigation, alertes e-mail, cases à cocher sur les tâches, rétroplanning détaillé par dossier.
+- **Critères d'acceptation** :
+  - Étant donné la page, quand elle charge, alors les échéances d'exemple s'affichent triées par date croissante.
+  - Étant donné une échéance, quand on la lit, alors sa pastille de couleur correspond à son type.
+  - Étant donné la légende, quand on la lit, alors elle explique les 3 couleurs.
+- **Hypothèse de l'équipe couverte** : aucune formalisée ; répond au besoin « alertes et rétroplanning » de la fiche, en version vitrine.
+- **Codage estimé** : 10 minutes.
+- **Fichiers prévus** : `frontend/src/lib/echeances.ts` (données + tri), `frontend/src/lib/echeances.test.ts`, `frontend/src/app/mon-calendrier/page.tsx`, `frontend/src/app/mon-calendrier/page.module.css`, `frontend/src/app/page.tsx` (lien nav).
+- **Tests unitaires prévus** : 1 à 2, sur la fonction de tri par date.
+- **Étapes ajoutées à la démo** : depuis l'Accueil, ouvrir « Mon calendrier », vérifier la première échéance affichée.
+- **Bilan** :
+  - Durée de codage réelle : 1 minute (budget non atteint).
+  - Critères d'acceptation : les 3 satisfaits. Les échéances s'affichent triées par date croissante (tâches de décembre 2026 avant les clôtures/dates limites de janvier-février 2027), chaque ligne porte une pastille colorée selon son type, une légende explique les 3 couleurs. Vérifié par `npm test` (2 tests sur `trierParDate`), `npm run build`, `curl` sur le conteneur déployé, et `e2e/demo.spec.ts` rejoué en vrai navigateur.
+  - Rien de reporté : tout ce qui était « Dans le périmètre » est fait.
+  - Le harnais n'a rien bloqué : `./scripts/verifier-deployabilite.sh` ne signale aucune borne ; `npm test` passe (2 + 11 tests).
+  - **Modifications** :
+    - `frontend/src/lib/echeances.ts` — données d'exemple + fonction pure `trierParDate` — sert les 3 critères.
+    - `frontend/src/lib/echeances.test.ts` — 2 tests (tri mixte, non-mutation du tableau d'origine) — DoD point 2.
+    - `frontend/src/app/mon-calendrier/page.tsx` — nouvel écran (composant serveur, pas de `useState`) : légende + liste triée avec pastilles de couleur — critères 1 à 3.
+    - `frontend/src/app/mon-calendrier/page.module.css` — pastilles, légende, lignes de la liste.
+    - `frontend/src/app/page.tsx`, `frontend/src/app/trouver-un-financement/page.tsx`, `frontend/src/app/verifier-une-opportunite/page.tsx` — lien de nav « Mon calendrier » devient fonctionnel partout (cohérence inter-écrans).
+    - `e2e/demo.spec.ts` — étape 6 ajoutée.
+  - **Provisoire, à reprendre** : pas de vue mensuelle en grille, pas de navigation d'un mois à l'autre, pas de cases à cocher sur les tâches, pas d'alertes e-mail.
+  - **Déploiement** : image frontend reconstruite et publiée, `podman compose up -d --force-recreate frontend` effectué (même message bénin `pod already exists`, sans conséquence). Vérifié : `localhost:8080/mon-calendrier` répond 200 avec les données attendues, démo e2e complète passe. `$URL_PUBLIQUE` reste à vérifier par le développeur (non bloquant).
+  - **Signal PM Lab** : `./scripts/signaler-version.sh 5` exécuté avec succès (`moteur_avance: false`).
+  - **Commit** : à faire juste après ce bilan.
+
 ## À venir (non détaillé, ordre de priorité — vitrine, logique métier reportée à l'étape Développement)
 
-5. Écran **Mon calendrier** (MVP2) : vitrine du rétroplanning, données d'exemple.
 6. Écran **Mes dossiers** (MVP3) : vitrine checklist/documents/aide à la rédaction (regroupe les anciens « Blocs de texte » et « Kit de pièces »).
 7. Écran **Mes financements** (MVP3) : vitrine demandes/montants obtenus/reste à financer.
 

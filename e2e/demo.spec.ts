@@ -32,4 +32,9 @@ test("Démo : le cas passant", async ({ page }) => {
     await expect(page.getByText("Séjours sportifs inclusifs")).toBeVisible();
     await expect(page.getByText("1 opportunité sur 8")).toBeVisible();
   });
+
+  await test.step("Je consulte mes prochaines échéances", async () => {
+    await page.getByRole("link", { name: "Mon calendrier" }).click();
+    await expect(page.getByText(/budget prévisionnel du séjour vélo/i)).toBeVisible();
+  });
 });

@@ -7,7 +7,7 @@ const SECTIONS = [
   { label: "Accueil", href: null, actif: true },
   { label: "Trouver un financement", href: "/trouver-un-financement", actif: false },
   { label: "Vérifier une opportunité", href: "/verifier-une-opportunite", actif: false },
-  { label: "Mon calendrier", href: null, actif: false },
+  { label: "Mon calendrier", href: "/mon-calendrier", actif: false },
   { label: "Mes dossiers", href: null, actif: false },
   { label: "Mes financements", href: null, actif: false },
 ];

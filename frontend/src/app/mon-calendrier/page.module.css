@@ -1,0 +1,67 @@
+.contenu {
+  padding: 32px;
+  background: #ffffff;
+  flex: 1;
+}
+
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 24px;
+  font-size: 14px;
+  color: #555;
+}
+
+.legende li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pastille {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.cloture {
+  background: var(--phenix-orange);
+}
+
+.limite {
+  background: var(--phenix-encre);
+}
+
+.tache {
+  background: var(--phenix-jaune);
+}
+
+.liste {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-width: 640px;
+}
+
+.ligne {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.libelle {
+  flex: 1;
+  font-size: 15px;
+}
+
+.date {
+  font-size: 14px;
+  color: #555;
+  white-space: nowrap;
+}
