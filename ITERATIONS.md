@@ -208,9 +208,38 @@
   - **Signal PM Lab** : `./scripts/signaler-version.sh 5` exécuté avec succès (`moteur_avance: false`).
   - **Commit** : à faire juste après ce bilan.
 
+## Itération 6 : La trésorière voit l'état de ses dossiers, étapes et documents
+
+- **Dans le périmètre** : nouvelle page `/mes-dossiers` (MVP3), vitrine simplifiée (pas d'édition, pas de dépôt de fichier, pas d'aide à la rédaction) : les 2 dossiers d'exemple de la fiche (Séjour vélo, Fonctionnement sport 2027), chacun avec titre, financeur, date limite, barre de progression (étapes faites/total), liste des étapes (cochées ou non) et liste des documents avec leur statut (Prêt / À mettre à jour / Manquant). Lien de nav devient fonctionnel partout.
+- **Hors périmètre** : sélection d'un dossier (les 2 sont affichés en continu, pas de navigation maître-détail), ajout/édition d'étape, dépôt de fichier, blocs de texte réutilisables, notes de passation.
+- **Critères d'acceptation** :
+  - Étant donné la liste des dossiers, quand elle charge, alors les 2 dossiers d'exemple s'affichent avec leur date limite et une barre de progression.
+  - Étant donné un dossier, quand on lit ses étapes, alors chacune affiche son état (faite ou à faire).
+  - Étant donné les documents d'un dossier, quand on les lit, alors chacun affiche son statut (Prêt / À mettre à jour / Manquant).
+- **Hypothèse de l'équipe couverte** : aucune formalisée ; répond au besoin « feuille de route et textes réutilisables » de la fiche, en version vitrine (sans les textes réutilisables).
+- **Codage estimé** : 10 minutes.
+- **Fichiers prévus** : `frontend/src/lib/dossiers.ts` (données + calcul de progression), `frontend/src/lib/dossiers.test.ts`, `frontend/src/app/mes-dossiers/page.tsx`, `frontend/src/app/mes-dossiers/page.module.css`, liens de nav dans les écrans existants.
+- **Tests unitaires prévus** : 2, sur la fonction de calcul de progression (0 %, pourcentage intermédiaire).
+- **Étapes ajoutées à la démo** : depuis Mon calendrier, ouvrir « Mes dossiers », vérifier le détail du dossier Séjour vélo.
+- **Bilan** :
+  - Durée de codage réelle : 2 minutes (budget non atteint).
+  - Critères d'acceptation : les 3 satisfaits. Les 2 dossiers s'affichent avec date limite et barre de progression (0 % pour Séjour vélo, 25 % pour Fonctionnement sport 2027), chaque étape affiche son état (✅ ou ☐), chaque document affiche son statut avec une couleur (vert/orange/rouge). Vérifié par `npm test` (2 tests sur `progression`), `npm run build`, `curl` sur le conteneur déployé, et `e2e/demo.spec.ts` rejoué en vrai navigateur.
+  - Rien de reporté : tout ce qui était « Dans le périmètre » est fait.
+  - Le harnais n'a rien bloqué : `./scripts/verifier-deployabilite.sh` ne signale aucune borne ; `npm test` passe (2 + 13 tests).
+  - **Modifications** :
+    - `frontend/src/lib/dossiers.ts` — données des 2 dossiers d'exemple + fonction pure `progression` — sert les 3 critères.
+    - `frontend/src/lib/dossiers.test.ts` — 2 tests (0 %, 25 %) — DoD point 2.
+    - `frontend/src/app/mes-dossiers/page.tsx` — nouvel écran (composant serveur) : les 2 dossiers avec étapes et documents — critères 1 à 3.
+    - `frontend/src/app/mes-dossiers/page.module.css` — mise en page des cartes dossier, étapes, badges de statut documents.
+    - `frontend/src/app/page.tsx`, `frontend/src/app/trouver-un-financement/page.tsx`, `frontend/src/app/verifier-une-opportunite/page.tsx`, `frontend/src/app/mon-calendrier/page.tsx` — lien de nav « Mes dossiers » devient fonctionnel partout.
+    - `e2e/demo.spec.ts` — étape 7 ajoutée.
+  - **Provisoire, à reprendre** : pas de sélection de dossier (vue unique avec tous les dossiers listés), pas d'aide à la rédaction, pas de dépôt de fichier, pas de notes de passation.
+  - **Déploiement** : image frontend reconstruite et publiée, `podman compose up -d --force-recreate frontend` effectué (même message bénin `pod already exists`, sans conséquence). Vérifié : `localhost:8080/mes-dossiers` répond 200 avec les données attendues, démo e2e complète passe. `$URL_PUBLIQUE` reste à vérifier par le développeur (non bloquant).
+  - **Signal PM Lab** : `./scripts/signaler-version.sh 6` exécuté avec succès (`moteur_avance: false`).
+  - **Commit** : à faire juste après ce bilan.
+
 ## À venir (non détaillé, ordre de priorité — vitrine, logique métier reportée à l'étape Développement)
 
-6. Écran **Mes dossiers** (MVP3) : vitrine checklist/documents/aide à la rédaction (regroupe les anciens « Blocs de texte » et « Kit de pièces »).
 7. Écran **Mes financements** (MVP3) : vitrine demandes/montants obtenus/reste à financer.
 
 ---

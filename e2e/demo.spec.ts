@@ -37,4 +37,10 @@ test("Démo : le cas passant", async ({ page }) => {
     await page.getByRole("link", { name: "Mon calendrier" }).click();
     await expect(page.getByText(/budget prévisionnel du séjour vélo/i)).toBeVisible();
   });
+
+  await test.step("Je consulte le détail d'un dossier", async () => {
+    await page.getByRole("link", { name: "Mes dossiers" }).click();
+    await expect(page.getByRole("heading", { name: "Séjour vélo" })).toBeVisible();
+    await expect(page.getByText("Devis transport et hébergement")).toBeVisible();
+  });
 });
