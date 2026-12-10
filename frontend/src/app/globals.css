@@ -1,11 +1,11 @@
 :root {
-  /* Charte Phénix (passation/contexte/charte.md) */
-  --phenix-jaune: #f5c200;
-  --phenix-orange: #f0922a;
-  --phenix-rouge: #e2652a;
-  --phenix-encre: #2b211c;
+  /* Identité graphique finale (design du 2026-12-10) : flamme / nuit / soleil */
+  --phenix-jaune: #ffc23c;
+  --phenix-orange: #ef5b25;
+  --phenix-rouge: #c9430f;
+  --phenix-encre: #16324f;
   --phenix-fond: #ffffff;
-  --phenix-fond-sombre: #111111;
+  --phenix-fond-sombre: #16324f;
 }
 
 html,
@@ -18,10 +18,17 @@ body {
   min-height: 100%;
   color: var(--phenix-encre);
   background: var(--phenix-fond);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-texte), Arial, Helvetica, sans-serif;
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-titres), Arial, Helvetica, sans-serif;
+  font-weight: 800;
 }
 
 * {

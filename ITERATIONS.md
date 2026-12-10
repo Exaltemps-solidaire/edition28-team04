@@ -345,4 +345,35 @@ Les indicateurs agrégés (objectif, obtenu, en attente, en préparation) resten
   - Signal PM Lab : `./scripts/signaler-version.sh 9` → succès (`moteur_avance: false`).
   - Rien de reporté : les 3 critères sont pleinement remplis. Les indicateurs agrégés restent en dur, comme prévu et noté dans l'ADR.
 
+## Note : identité graphique finale reçue le 2026-12-10 — ✂️ sizing et ⚠️ renumérotation
+
+Le développeur a transmis un prototype HTML complet déclaré comme « design graphique final attendu » (palette flamme/nuit/soleil, Baloo 2 + Nunito, 6 écrans). Trop gros pour une itération (refonte de 6 écrans + nouvelles fonctionnalités) : découpé après deux questions au développeur.
+
+- **Temps restant annoncé** : 30 à 60 minutes — une itération coûte au moins codage + publication (~5 min) + tour de test (~10 min), donc 1 à 2 itérations possibles avant la fin du build, pas plus.
+- **Périmètre retenu** : identité visuelle seulement (palette, typographie, formes). Écarté explicitement : l'assistant IA du prototype (`claude.use("sample")`, qui n'existe pas dans notre pile — un vrai assistant passerait par `llm.internal` côté API), le mode test chronométré, et l'état en `localStorage` (qui ferait doublon avec la persistance Postgres branchée en itération 9).
+- **Priorité confirmée** : la refonte visuelle passe avant la suite du CRUD financements. ⚠️ Le plan en 4 itérations de la note précédente est donc décalé d'un cran : l'ancienne itération 10 (formulaire branché à l'API) devient l'**itération 11**, l'ancienne 11 (modifier) devient l'**itération 12**, l'ancienne 12 (supprimer) devient l'**itération 13**. Compte tenu du temps restant, il est probable qu'une seule de ces itérations CRUD soit encore atteignable d'ici la fin du build — à réévaluer au début de la itération 11.
+
+## Itération 10 : L'application adopte l'identité visuelle finale (flamme / nuit / soleil, Baloo 2 + Nunito)
+
+- **Dans le périmètre** : remplacer les 4 variables de couleur de la charte dans `globals.css` par la palette finale (flamme `#ef5b25`, nuit `#16324f`, soleil `#ffc23c`), charger Baloo 2 (titres) et Nunito (texte courant) via `next/font/google` (auto-hébergées, donc aucune requête externe ni changement de CSP nécessaire) et les appliquer globalement.
+- **Hors périmètre** : restructuration des layouts de page, nouveaux composants, assistant IA, mode test, `localStorage` ; les teintes neutres déjà codées en dur par écran (gris, pastels de badges) ne sont pas reprises cette fois.
+- **Critères d'acceptation** :
+  - Étant donné n'importe quel écran, les couleurs de marque affichées (en-tête, onglets, accents) sont la palette flamme/nuit/soleil, plus l'ancienne jaune/orange/rouge/encre.
+  - Étant donné n'importe quel écran, les titres s'affichent en Baloo 2 et le texte courant en Nunito, sans requête réseau externe (polices auto-hébergées par Next.js).
+  - Étant donné `npm test` et `./scripts/verifier-deployabilite.sh`, aucune régression : tous les tests passent, aucune borne franchie.
+- **Hypothèse de l'équipe couverte** : aucune ; répond à la demande du développeur d'adopter l'identité graphique finale.
+- **Codage estimé** : 10 minutes.
+- **Fichiers prévus** : `frontend/src/app/globals.css` (palette + typographie), `frontend/src/app/layout.tsx` (import des polices `next/font/google`).
+- **Tests unitaires prévus** : aucun (changement purement visuel, pas de logique métier ajoutée).
+- **Étapes ajoutées à la démo** : aucune (le script Playwright ne dépend pas des couleurs ni des polices).
+- **Bilan** :
+  - Codage réel : moins d'1 minute, largement dans le budget.
+  - Les 3 critères sont satisfaits : vérifié que les variables de couleur publiées dans le CSS déployé contiennent `#16324f`/`#ef5b25`/`#ffc23c`, et que `Baloo 2` est livrée en `@font-face` auto-hébergée (fichiers `.woff2` sous `/_next/static/media/`, aucune requête vers `fonts.googleapis.com`). `npm test` : 2+6 fichiers, 23 tests, tous verts. Contrat de déployabilité : aucune borne franchie.
+  - **Modifications** :
+    - `frontend/src/app/globals.css` : les 4 variables `--phenix-*` reprennent la palette finale ; ajout d'une règle `h1,h2,h3{font-family:var(--font-titres)}` et `body{font-family:var(--font-texte)...}` — sert les 2 premiers critères.
+    - `frontend/src/app/layout.tsx` : import de `Baloo_2` et `Nunito` depuis `next/font/google`, exposées en variables CSS `--font-titres`/`--font-texte` sur `<html>` — sert le 2e critère.
+  - Déploiement vérifié : build + push `frontend`, `--force-recreate`, `curl localhost:8080/` sert bien le CSS avec la nouvelle palette et les polices auto-hébergées.
+  - Signal PM Lab : `./scripts/signaler-version.sh 10` → succès (`moteur_avance: false`).
+  - **Reporté** : les teintes neutres codées en dur par écran (badges, fonds pastel) ne reprennent pas encore la palette finale — à traiter si le temps le permet, sinon ça reste un écart mineur (couleurs de statut, pas l'identité de marque). Reporté aussi : tout le périmètre exclu plus haut (assistant IA, mode test, localStorage) qui n'a jamais été dans cette itération.
+
 Le développeur valide ce plan avec les cadreurs avant `/iteration 1`.
