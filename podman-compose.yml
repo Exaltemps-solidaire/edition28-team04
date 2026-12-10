@@ -13,3 +13,8 @@ services:
     ports: ["8081:8081"]
     environment:
       PORT: 8081
+      DB_HOST: postgres.internal
+      DB_PORT: 5432
+      DB_NAME: team04
+      DB_USER: postgres
+      DB_PASSWORD: postgres-dev-password

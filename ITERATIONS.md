@@ -298,9 +298,51 @@ Le développeur a demandé en un seul message : plus d'éléments cliquables sur
   - **Signal PM Lab** : version 8 enregistrée (`moteur_avance: false`).
   - **Commit** : à faire juste après ce bilan.
 
-## À venir
+## Note : CRUD financements demandé le 2026-12-10 — sizing révisé
 
-- CRUD financements (ajouter/modifier/supprimer une demande), avec persistance réelle côté API + Postgres — nécessite une entrée `adr.md` avant de coder, étalé sur plusieurs itérations (schéma + route de lecture/écriture, puis formulaire relié).
-- Revoir la charte visuelle (couleurs/polices exactes de la fiche) si le temps le permet, dans un polish ciblé — pas une refonte complète façon autre site.
+Le développeur a choisi le CRUD financements comme priorité suivante, temps restant « plus d'1h ». Entrée `adr.md` ajoutée avant de coder (nouvelle dépendance `pg`, persistance sur le Postgres partagé de la plateforme). ⚠️ Révision par rapport à l'annonce initiale de 3 itérations (ajouter/modifier/supprimer) : un CRUD réel touche trop de fichiers à la fois (base + API + frontend) pour tenir le budget d'une itération si « ajouter » inclut le formulaire visible. Découpage retenu, en 4 itérations :
+
+- **Itération 9** : plomberie backend seule — Postgres branché, migration au boot, route `GET /api/v1/financements` (liste) et `POST /api/v1/financements` (créer) réellement persistées. Pas de changement visible côté écran : démonstration par l'API (`curl`), pas par l'interface.
+- **Itération 10** : le formulaire « Ajouter un financement » sur `/mes-financements` appelle l'API réelle ; le tableau se recharge depuis l'API au lieu des données en dur. C'est l'itération où « ajouter un financement » devient visible et persisté pour l'équipe.
+- **Itération 11** : modifier une demande existante (étape, montant obtenu).
+- **Itération 12** : supprimer une demande.
+
+Les indicateurs agrégés (objectif, obtenu, en attente, en préparation) restent en dur à travers ces 4 itérations : seul le tableau des demandes devient réel, comme noté dans l'ADR.
+
+## Itération 9 : Les demandes de financement sont réellement sauvegardées en base (plomberie)
+
+- **Dans le périmètre** : brancher `api/` sur Postgres (`postgres.internal`, base `team04`), créer la table `financements` au démarrage (migration au boot), la peupler avec les 6 demandes d'exemple déjà affichées si elle est vide, exposer `GET /api/v1/financements` (liste) et `POST /api/v1/financements` (créer, avec validation). Aucun écran ne change : vérification par appel direct à l'API.
+- **Hors périmètre** : formulaire visible sur `/mes-financements` (itération 10), modifier/supprimer (itérations 11/12), recalcul des indicateurs agrégés depuis la base.
+- **Critères d'acceptation** :
+  - Étant donné l'API qui démarre pour la première fois, quand j'appelle `GET /api/v1/financements`, alors je reçois les 6 demandes d'exemple (migration + seed effectués).
+  - Étant donné un corps JSON valide, quand j'appelle `POST /api/v1/financements`, alors la demande est créée (201, visible ensuite dans `GET /api/v1/financements`) et persiste après un redémarrage du conteneur `api`.
+  - Étant donné un corps JSON invalide (financeur vide, étape inconnue, montant non numérique), quand j'appelle `POST /api/v1/financements`, alors je reçois 400 avec un message d'erreur, rien n'est créé.
+- **Hypothèse de l'équipe couverte** : aucune ; répond à la demande du développeur d'une vraie persistance.
+- **Codage estimé** : 10 minutes.
+- **Fichiers prévus** : `adr.md` (fait), `api/package.json` (dépendance `pg` + `@types/pg`, ❗️ signalée), `api/Dockerfile` (ajoute `npm ci`), `api/src/db.ts` (connexion, migration, requêtes), `api/src/financements.ts` (validation pure, testable), `api/src/routes.ts` (routes async), `api/src/server.ts` (lecture du corps, démarrage asynchrone), `podman-compose.yml` (variables `DB_*` du service `api`), `.env.example` (documente les nouvelles variables).
+- **Tests unitaires prévus** : 2 à 3, sur la fonction pure de validation (`financements.ts`) : accepte une demande valide, rejette un financeur vide, rejette une étape inconnue.
+- **Étapes ajoutées à la démo** : aucune (pas de changement visible côté écran cette fois) ; la démo Playwright n'est pas affectée.
+- **Bilan** :
+  - Codage réel : 5 minutes, dans le budget. Pas de dépassement, pas de question au développeur nécessaire.
+  - Les 3 critères d'acceptation sont satisfaits, vérifiés par `curl` :
+    - `GET /api/v1/financements` sur une base fraîchement migrée renvoie les 6 demandes d'exemple.
+    - `POST /api/v1/financements` avec un corps valide renvoie 201 et la demande créée ; après `--force-recreate` du conteneur `api`, un second `GET` renvoie les 7 lignes (les 6 d'origine + la nouvelle), sans doublon de seed.
+    - `POST /api/v1/financements` avec un financeur vide renvoie 400 et `{"erreur":"financeur requis"}`, rien n'est créé.
+  - `npm test` (racine, api + frontend) passe : 2+6 fichiers, 23 tests. `./scripts/verifier-deployabilite.sh` : aucune borne franchie.
+  - **Modifications** :
+    - `adr.md` : entrée du 2026-12-10 — décision d'utiliser `pg` + le Postgres partagé de la plateforme (`postgres.internal`/`team04`) plutôt qu'un Postgres applicatif dédié, migration au démarrage.
+    - `api/package.json`, `api/package-lock.json` : ajout de la dépendance `pg` et du type `@types/pg`.
+    - `api/src/financements.ts` : logique métier pure, `validerFinancement`, sert les 3 critères (validation côté création).
+    - `api/src/financements.test.ts` : 3 tests unitaires sur `validerFinancement` (demande valide, financeur vide, étape inconnue) — critère 3.
+    - `api/src/db.ts` : pool `pg`, `migrer()` (création de table + seed idempotent), `listerFinancements()`, `ajouterFinancement()` — critères 1 et 2.
+    - `api/src/routes.ts` : routes `GET`/`POST /api/v1/financements`, router devenu async — critères 1, 2, 3.
+    - `api/src/routes.test.ts` : ajout d'un test 400 sur corps invalide (sans toucher la base) — critère 3.
+    - `api/src/server.ts` : lecture du corps de requête, migration non bloquante au démarrage (le `/health` reste rapide même si la base est lente), gestion d'erreur 500.
+    - `api/Dockerfile` : ajoute `npm ci --omit=dev` avant de copier `src/` (nécessaire maintenant que l'api a une dépendance réelle).
+    - `podman-compose.yml` : variables `DB_HOST`/`DB_PORT`/`DB_NAME`/`DB_USER`/`DB_PASSWORD` du service `api`.
+    - `.env.example` : documente les nouvelles variables `DB_*`.
+  - Déploiement vérifié : build + push + `--force-recreate api`, `curl localhost:8081/health` → 200, `curl localhost:8081/api/v1/financements` → les 6 puis 7 lignes, persistance confirmée après redémarrage du conteneur.
+  - Signal PM Lab : `./scripts/signaler-version.sh 9` → succès (`moteur_avance: false`).
+  - Rien de reporté : les 3 critères sont pleinement remplis. Les indicateurs agrégés restent en dur, comme prévu et noté dans l'ADR.
 
 Le développeur valide ce plan avec les cadreurs avant `/iteration 1`.
