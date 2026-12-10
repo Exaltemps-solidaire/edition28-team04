@@ -78,3 +78,43 @@
   background: #ececec;
   color: #555;
 }
+
+.formulaire {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.champ {
+  flex: 1 1 160px;
+  padding: 8px 10px;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.bouton {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--phenix-orange);
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bouton:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.erreur {
+  color: #b3261e;
+  font-size: 14px;
+}
+
+.chargement {
+  color: #555;
+  font-size: 14px;
+}

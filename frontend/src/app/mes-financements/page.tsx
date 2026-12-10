@@ -1,16 +1,25 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState, type FormEvent } from "react";
 import {
-  DEMANDES,
   EN_ATTENTE_EUROS,
   EN_PREPARATION_EUROS,
   OBJECTIF_EUROS,
   OBTENU_EUROS,
   resteAFinancer,
+  type Demande,
   type EtapeDemande,
 } from "@/lib/financements";
 import pageStyles from "../page.module.css";
 import styles from "./page.module.css";
+
+interface DemandeApi extends Demande {
+  id: number;
+}
+
+const ETAPES: EtapeDemande[] = ["a-qualifier", "en-preparation", "depose", "accorde"];
 
 const SECTIONS = [
   { label: "Accueil", href: "/", actif: false },
@@ -34,6 +43,51 @@ function euros(montant: number): string {
 
 export default function MesFinancements() {
   const reste = resteAFinancer(OBJECTIF_EUROS, OBTENU_EUROS);
+  const [demandes, setDemandes] = useState<DemandeApi[] | null>(null);
+  const [erreurChargement, setErreurChargement] = useState<string | null>(null);
+  const [erreurEnvoi, setErreurEnvoi] = useState<string | null>(null);
+  const [envoiEnCours, setEnvoiEnCours] = useState(false);
+  const [financeur, setFinanceur] = useState("");
+  const [projet, setProjet] = useState("");
+  const [etape, setEtape] = useState<EtapeDemande>("a-qualifier");
+  const [montant, setMontant] = useState("");
+
+  useEffect(() => {
+    fetch("/api/v1/financements")
+      .then((reponse) => {
+        if (!reponse.ok) throw new Error("réponse non 200");
+        return reponse.json() as Promise<DemandeApi[]>;
+      })
+      .then(setDemandes)
+      .catch(() => setErreurChargement("Impossible de charger les demandes depuis l'API."));
+  }, []);
+
+  async function ajouterDemande(evenement: FormEvent) {
+    evenement.preventDefault();
+    setErreurEnvoi(null);
+    setEnvoiEnCours(true);
+    try {
+      const reponse = await fetch("/api/v1/financements", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ financeur, projet, etape, demande: Number(montant) }),
+      });
+      const corps = await reponse.json();
+      if (!reponse.ok) {
+        setErreurEnvoi(corps.erreur ?? "La demande n'a pas pu être créée.");
+        return;
+      }
+      setDemandes((actuel) => [...(actuel ?? []), corps as DemandeApi]);
+      setFinanceur("");
+      setProjet("");
+      setEtape("a-qualifier");
+      setMontant("");
+    } catch {
+      setErreurEnvoi("Impossible de joindre l'API.");
+    } finally {
+      setEnvoiEnCours(false);
+    }
+  }
 
   return (
     <div className={pageStyles.page}>
@@ -70,7 +124,47 @@ export default function MesFinancements() {
           </div>
         </div>
 
+        <h2 className={styles.titreTableau}>Ajouter une demande</h2>
+        <form className={styles.formulaire} onSubmit={ajouterDemande}>
+          <input
+            className={styles.champ}
+            placeholder="Financeur"
+            value={financeur}
+            onChange={(e) => setFinanceur(e.target.value)}
+            required
+          />
+          <input
+            className={styles.champ}
+            placeholder="Projet"
+            value={projet}
+            onChange={(e) => setProjet(e.target.value)}
+            required
+          />
+          <select className={styles.champ} value={etape} onChange={(e) => setEtape(e.target.value as EtapeDemande)}>
+            {ETAPES.map((e) => (
+              <option key={e} value={e}>
+                {LIBELLE_ETAPE[e]}
+              </option>
+            ))}
+          </select>
+          <input
+            className={styles.champ}
+            type="number"
+            min="1"
+            step="100"
+            placeholder="Montant demandé (€)"
+            value={montant}
+            onChange={(e) => setMontant(e.target.value)}
+            required
+          />
+          <button className={styles.bouton} type="submit" disabled={envoiEnCours}>
+            {envoiEnCours ? "Envoi…" : "Ajouter"}
+          </button>
+        </form>
+        {erreurEnvoi && <p className={styles.erreur}>{erreurEnvoi}</p>}
+
         <h2 className={styles.titreTableau}>Toutes les demandes</h2>
+        {erreurChargement && <p className={styles.erreur}>{erreurChargement}</p>}
         <table className={styles.tableau}>
           <thead>
             <tr>
@@ -82,8 +176,8 @@ export default function MesFinancements() {
             </tr>
           </thead>
           <tbody>
-            {DEMANDES.map((demande) => (
-              <tr key={`${demande.financeur}-${demande.projet}`}>
+            {(demandes ?? []).map((demande) => (
+              <tr key={demande.id}>
                 <td>{demande.financeur}</td>
                 <td>{demande.projet}</td>
                 <td>
@@ -95,6 +189,7 @@ export default function MesFinancements() {
             ))}
           </tbody>
         </table>
+        {demandes === null && !erreurChargement && <p className={styles.chargement}>Chargement…</p>}
       </section>
 
       <nav className={pageStyles.nav}>

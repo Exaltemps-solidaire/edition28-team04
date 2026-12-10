@@ -376,4 +376,34 @@ Le développeur a transmis un prototype HTML complet déclaré comme « design g
   - Signal PM Lab : `./scripts/signaler-version.sh 10` → succès (`moteur_avance: false`).
   - **Reporté** : les teintes neutres codées en dur par écran (badges, fonds pastel) ne reprennent pas encore la palette finale — à traiter si le temps le permet, sinon ça reste un écart mineur (couleurs de statut, pas l'identité de marque). Reporté aussi : tout le périmètre exclu plus haut (assistant IA, mode test, localStorage) qui n'a jamais été dans cette itération.
 
+## Itération 11 : Le formulaire « Ajouter un financement » enregistre réellement une demande
+
+- **Temps restant au début** : plus de 45 minutes (annoncé le 2026-12-10, pour enchaîner les itérations CRUD 11 à 13).
+- **Dans le périmètre** : `/mes-financements` devient un écran client : le tableau se charge via `GET /api/v1/financements` (plus de données en dur), un formulaire (financeur, projet, étape, montant demandé) appelle `POST /api/v1/financements` et ajoute la ligne créée à la liste affichée sans recharger la page.
+- **Hors périmètre** : modifier/supprimer une demande (itérations 12/13), recalcul des indicateurs agrégés depuis la base (restent en dur), validation front au-delà des attributs HTML natifs (`required`, `type="number"`) — la validation métier reste côté API (itération 9).
+- **Critères d'acceptation** :
+  - Étant donné la page `/mes-financements`, quand elle charge, alors le tableau affiche les demandes renvoyées par `GET /api/v1/financements` (pas les données en dur).
+  - Étant donné le formulaire rempli avec des champs valides, quand je le soumets, alors un `POST /api/v1/financements` est envoyé et la nouvelle demande apparaît dans le tableau sans recharger la page.
+  - Étant donné une erreur de l'API (validation ou réseau), quand elle survient, alors un message d'erreur est affiché, sans donnée inventée pour la masquer.
+- **Hypothèse de l'équipe couverte** : aucune ; suite directe de la plomberie backend de l'itération 9, à la demande du développeur (« fait la prochaine itération avec le reste du CRUD restant »).
+- **Codage estimé** : 10 minutes.
+- **Fichiers prévus** : `frontend/src/app/mes-financements/page.tsx`, `frontend/src/app/mes-financements/page.module.css`, `frontend/src/lib/financements.ts`.
+- **Tests unitaires prévus** : aucun. Le fetch/submit est de la plomberie d'E/S, pas de la logique métier ; la validation réelle (`validerFinancement`) est déjà testée côté API depuis l'itération 9, et `resteAFinancer` reste couvert par ses tests existants.
+- **Étapes ajoutées à la démo** : aucune cette fois (pas de temps dédié ce tour-ci ; le scénario d'ajout reste à ajouter à `e2e/demo.spec.ts` dans une itération suivante si le temps le permet).
+- **Bilan** :
+  - Codage réel : 2 minutes, largement dans le budget.
+  - Les 3 critères sont satisfaits :
+    - Le tableau de `/mes-financements` est alimenté par `GET /api/v1/financements` (état `demandes`, plus d'import de `DEMANDES`).
+    - Un `POST` de vérification (`financeur: "Test Iteration 11"`) déployé en réel a renvoyé 201 avec la ligne créée, visible immédiatement dans un `GET` suivant — puis retiré de la base après vérification pour ne pas polluer la démo.
+    - Les erreurs (chargement et envoi) sont affichées via `erreurChargement`/`erreurEnvoi`, sans repli silencieux sur de fausses données.
+  - `npm test` (racine) : 2+6 fichiers, 23 tests, tous verts (aucun test retiré : `resteAFinancer` et `validerFinancement` restent couverts ; aucun nouveau test ajouté, conformément au plan). `./scripts/verifier-deployabilite.sh` : aucune borne franchie.
+  - **Modifications** :
+    - `frontend/src/app/mes-financements/page.tsx` : passage en composant client (`"use client"`), état `demandes`/`erreurChargement`/`erreurEnvoi`/`envoiEnCours` + champs de formulaire contrôlés, `useEffect` de chargement (`GET`), gestionnaire `ajouterDemande` (`POST`) avec ajout optimiste à la liste locale en cas de succès — sert les 3 critères.
+    - `frontend/src/app/mes-financements/page.module.css` : classes `.formulaire`, `.champ`, `.bouton` (fond `var(--phenix-orange)`), `.bouton:disabled`, `.erreur`, `.chargement` — support visuel du formulaire et des états de chargement/erreur.
+    - `frontend/src/lib/financements.ts` : suppression du tableau `DEMANDES` (données en dur), devenu mort puisque le tableau est maintenant alimenté par l'API ; les constantes d'indicateurs et `resteAFinancer` restent inchangées.
+  - ⚠️ **Flakiness de build repérée** : `podman build` sur `frontend/` a échoué une première fois sur un module introuvable pendant la compilation des polices Google (`next/font/google`, posées en itération 10) — probablement un aléa réseau pendant le téléchargement des `.woff2` au build, pas un défaut de code. Un second `podman build` identique a réussi sans changement. À surveiller si ça se reproduit : signalerait un besoin de builder avec retry, ou de vendorer les polices en local plutôt que de les laisser se télécharger à chaque build.
+  - Déploiement vérifié : build + push `localhost:5000/team04/frontend:dev` (réussi au 2ᵉ essai, cf. ci-dessus), `podman compose up -d --force-recreate frontend` (message bénin habituel `pod already exists`, sans conséquence). `curl localhost:8080/mes-financements` contient bien « Ajouter une demande » ; cycle `GET`/`POST`/`GET` vérifié en direct contre l'API déployée (voir critères ci-dessus) ; ligne de test retirée de la base après vérification. `$URL_PUBLIQUE/health` et `/sante` restent à vérifier par le développeur dans son navigateur (demandé, non bloquant).
+  - **Signal PM Lab** : `./scripts/signaler-version.sh 11` → à exécuter juste après ce bilan.
+  - **Reporté** : modifier une demande (itération 12), supprimer une demande (itération 13), étape de démo Playwright pour le nouveau formulaire, teintes neutres par écran non reprises depuis l'itération 10.
+
 Le développeur valide ce plan avec les cadreurs avant `/iteration 1`.
